@@ -811,7 +811,7 @@
 #rpm-reference-home .r7-card-off{position:absolute;left:10px;bottom:10px;padding:6px 11px;border-radius:999px;background:var(--rpm-lime);color:var(--rpm-text);font-size:13px;pointer-events:none}
 #rpm-reference-home .r7-card-body{display:flex;flex:1;flex-direction:column;padding:14px 4px 4px}
 #rpm-reference-home .r7-card-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;color:var(--rpm-subtle);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
-#rpm-reference-home .r7-card-meta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rpm-reference-home .r7-card-meta>span:first-child{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rpm-reference-home .r7-avail{flex-shrink:0;letter-spacing:0;text-transform:none;white-space:nowrap}
 #rpm-reference-home .r7-avail:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#b7b6c0;vertical-align:1px}
 #rpm-reference-home .r7-avail.is-ok{color:#2b7a3b}
@@ -854,7 +854,7 @@
   #rpm-reference-home .r7-card-tag{top:8px;left:8px;max-width:calc(100% - 52px);padding:5px 9px;font-size:11px}
   #rpm-reference-home .r7-card-off{left:8px;bottom:8px;padding:5px 9px;font-size:11.5px}
   #rpm-reference-home .r7-card-body{padding:10px 2px 2px}
-  #rpm-reference-home .r7-card-meta{flex-direction:column;gap:3px}
+  #rpm-reference-home .r7-card-meta{flex-direction:column;align-items:flex-start;gap:3px}
   #rpm-reference-home .r7-card h3{font-size:15px}
   #rpm-reference-home .r7-step{padding:6px 8px;font-size:12.5px}
   #rpm-reference-home .r7-step b{font-size:14px}
@@ -935,4 +935,11 @@
   #rpm-reference-home :is(.r7-stores,.r7-helps){grid-template-columns:1fr;gap:22px}
   #rpm-reference-home .r7-store-photo{aspect-ratio:16/9}
   #rpm-reference-home .r7-help-copy{min-height:0}
+}
+
+/* Menús del encabezado en tablet y celular: centrados bajo la navegación y siempre dentro de la pantalla */
+@media (max-width:900px){
+  #rpm-reference-home .r5-primary-nav{position:relative}
+  #rpm-reference-home .r5-primary-nav details{position:static}
+  #rpm-reference-home .r5-nav-dropdown{right:auto;left:50%;width:min(320px,calc(100vw - 24px));min-width:0;transform:translateX(-50%)}
 }

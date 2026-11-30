@@ -18,7 +18,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:import": "node --env-file-if-exists=.env.local scripts/import-data.mjs",
     "check:deploy": "node --env-file-if-exists=.env.local scripts/check-deploy.mjs",
-    "export:vercel": "node scripts/export-vercel.mjs"
+    "export:vercel": "node scripts/export-vercel.mjs",
+    "db:demo": "node --env-file-if-exists=.env.local scripts/update-demo.mjs"
   },
   "dependencies": {
     "next": "16.3.4",
