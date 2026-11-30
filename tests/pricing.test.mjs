@@ -9,3 +9,10 @@ test('Unknown tax stays explicitly pending and WhatsApp includes entire breakdow
 test('Rejects duplicate, fractional, negative and excessive quantities',()=>{const {c,ps,b}=fixture();for(const items of [[{id:1,qty:1},{id:1,qty:1}],[{id:1,qty:1.5}],[{id:1,qty:-1}],[{id:1,qty:1000000}]])assert.throws(()=>calculate(ps,c,{branchId:b,items}));});
 test('Invalid commercial data cannot enter the catalog',()=>{const {c,ps,b}=fixture();ps[0].inventory[b].tiers.push({min:6,priceCents:1100});assert.throws(()=>validateProduct(ps[0],c));c.taxBps=-1;assert.throws(()=>validateConfig(c));});
 test('Price label for quantity tiers accepts only mayorista or emprendedor',()=>{const {c,ps}=fixture();for(const label of ['mayorista','emprendedor',undefined])assert.doesNotThrow(()=>validateProduct({...structuredClone(ps[0]),priceLabel:label},c));assert.throws(()=>validateProduct({...structuredClone(ps[0]),priceLabel:'<b>gratis</b>'},c))});
+test('Specs and FAQ are trimmed, empty rows dropped and incomplete rows rejected',()=>{const {c,ps}=fixture();
+ const p=validateProduct({...structuredClone(ps[0]),specs:[{label:' Peso ',value:'5 kg'},{label:'',value:''}],faq:[]},c);
+ assert.deepEqual(p.specs,[{label:'Peso',value:'5 kg'}]);assert.equal(p.faq,undefined);
+ assert.throws(()=>validateProduct({...structuredClone(ps[0]),specs:[{label:'Peso',value:''}]},c));
+ assert.throws(()=>validateProduct({...structuredClone(ps[0]),specs:'x'},c));
+ const cfg=validateConfig({...structuredClone(c),faq:[{q:'¿Factura?',a:'Sí.'}]});assert.deepEqual(cfg.faq,[{q:'¿Factura?',a:'Sí.'}]);
+ assert.throws(()=>validateConfig({...structuredClone(c),faq:[{q:'x'.repeat(201),a:'y'}]}));});

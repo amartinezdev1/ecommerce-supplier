@@ -5,3 +5,4 @@ export * from './SectionHead';
 export * from './ScrollButtons';
 export * from './Logo';
 export * from './Field';
+export * from './PairsEditor';

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeCheck, ChevronDown, MessagesSquare, Search, ShoppingCart, Truck, UserRound } from 'lucide-react';
+import { BadgeCheck, ChevronDown, Menu, MessagesSquare, Search, ShoppingCart, Truck, UserRound, X } from 'lucide-react';
 import { useCatalog } from '@/entities/catalog';
 import { useCartCount } from '@/entities/cart';
 import { BranchPanel } from '@/features/change-branch';
@@ -19,16 +19,22 @@ export function Header() {
   const count = useCartCount();
   const branchOpen = useStore(branchPanelStore);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
   const closeMenus = () => nav.current?.querySelectorAll('details[open]').forEach(d => d.removeAttribute('open'));
 
-  useEffect(() => { closeMenus(); setSearchOpen(false); }, [pathname]);
+  useEffect(() => { closeMenus(); setSearchOpen(false); setMobileOpen(false); }, [pathname]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { closeMenus(); setSearchOpen(false); } };
-    const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.r5-primary-nav details')) closeMenus(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { closeMenus(); setSearchOpen(false); setMobileOpen(false); if (header.current?.contains(document.activeElement)) menuToggle.current?.focus(); } };
+    const onClick = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest('.r5-primary-nav details')) closeMenus(); if (!header.current?.contains(e.target as Node)) setMobileOpen(false); };
+    const desktop = window.matchMedia('(min-width: 1001px)');
+    const onResize = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener('change', onResize);
     document.addEventListener('keydown', onKey);
-    document.addEventListener('click', onClick);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('click', onClick); };
+    document.addEventListener('pointerdown', onClick);
+    return () => { desktop.removeEventListener('change', onResize); document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onClick); };
   }, []);
 
   const menu = (label: string, items: React.ReactNode) => (
@@ -44,22 +50,16 @@ export function Header() {
           <span><MessagesSquare size={16} aria-hidden /> Atención por WhatsApp</span>
         </div>
       </div>
-      <header className="r5-header r5-container">
+      <header ref={header} className="r5-header r5-container">
+        <button ref={menuToggle} className="r5-mobile-toggle" aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileOpen} aria-controls="r5-store-navigation" onClick={() => { closeMenus(); setSearchOpen(false); setMobileOpen(o => !o); }}>
+          {mobileOpen ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
+        </button>
         <Logo />
-        <nav ref={nav} className="r5-primary-nav" aria-label="Navegación de la tienda">
-          <Link href="/" className="r5-nav-home rpm-link" aria-current={pathname === '/' ? 'page' : undefined}>Inicio</Link>
-          {menu('Tienda', <>
-            <Link className="rpm-link" href={routes.shop}>Ver todos los productos</Link>
-            <Link className="rpm-link" href={routes.offers}>Ofertas</Link>
-            <button onClick={() => openOverlay({ kind: 'quote' })}>Mi cotización</button>
-          </>)}
-          {menu('Colecciones', <>
-            <Link className="rpm-link" href={routes.shop}>Recomendados para ti</Link>
-            <Link className="rpm-link" href={routes.news}>Recién llegados</Link>
-            <Link className="rpm-link" href={routes.best}>Favoritos de nuestros clientes</Link>
-          </>)}
-          <Link className="rpm-link" href={routes.best}>Más vendidos</Link>
-          <Link className="rpm-link" href={routes.news}>Novedades</Link>
+        <nav ref={nav} id="r5-store-navigation" className={`r5-primary-nav${mobileOpen ? ' is-mobile-open' : ''}`} aria-label="Navegación de la tienda" onClick={e => { if ((e.target as HTMLElement).closest('a,button')) setMobileOpen(false); }}>
+          <Link href={routes.home} className="r5-nav-home rpm-link" aria-current={pathname === routes.home ? 'page' : undefined}>Inicio</Link>
+          <Link href={routes.shop} className="rpm-link" aria-current={pathname === routes.shop || pathname.startsWith('/tienda/') || pathname.startsWith('/producto/') || /^\/[^/]+\/[^/]+\/[1-9]\d*$/.test(pathname) ? 'page' : undefined}>Producto</Link>
+          <button onClick={() => openOverlay({ kind: 'quote' })}>Cotización</button>
+          <Link href={routes.news} className="rpm-link" aria-current={pathname === routes.news ? 'page' : undefined}>Novedades</Link>
           {menu('Ayuda', <>
             <button onClick={() => openOverlay({ kind: 'help' })}>Cómo comprar</button>
             <button onClick={() => openOverlay({ kind: 'about' })}>Sobre RPM</button>
@@ -67,7 +67,7 @@ export function Header() {
           </>)}
         </nav>
         <div className="r5-header-actions">
-          <button aria-label="Buscar productos" aria-expanded={searchOpen} aria-controls="r5-search-panel" onClick={() => setSearchOpen(o => !o)}><Search size={16} aria-hidden /></button>
+          <button aria-label="Buscar productos" aria-expanded={searchOpen} aria-controls="r5-search-panel" onClick={() => { setMobileOpen(false); setSearchOpen(o => !o); }}><Search size={16} aria-hidden /></button>
           <button aria-label="Mi cuenta" onClick={() => openOverlay({ kind: 'account' })}><UserRound size={16} aria-hidden /></button>
           <button aria-label="Mi cotización" onClick={() => openOverlay({ kind: 'quote' })}><span className="r5-cart-icon"><ShoppingCart size={16} aria-hidden /><b id="r5-cart-count">{count}</b></span></button>
         </div>

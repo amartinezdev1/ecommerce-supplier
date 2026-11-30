@@ -5,7 +5,7 @@ import { priceKind, stockKind, tiersOf, unitPrice, type Product } from '@/entiti
 import { money } from '@/shared/lib/format';
 import { applyFilters, emptyFilters, type FilterGroup, type Filters } from '../model/filters';
 
-type Props = { base: Product[]; filters: Filters; onChange: (f: Filters) => void; cart: Record<string, number>; open: boolean; children?: ReactNode };
+type Props = { base: Product[]; filters: Filters; onChange: (f: Filters) => void; cart: Record<string, number>; open: boolean; id?: string; children?: ReactNode };
 
 const quick = [1, 6, 12, 24];
 const tierOptions: [number, string][] = [[0, 'Cualquier cantidad'], [3, '3 u. o más'], [6, '6 u. o más'], [12, '12 u. o más'], [24, '24 u. o más']];
@@ -13,7 +13,7 @@ const priceOptions: [Filters['priceKinds'][number], string][] = [['mayorista', '
 const stockOptions: [Filters['stockKinds'][number], string][] = [['existencia', 'Con existencia'], ['confirmar', 'Por confirmar'], ['agotado', 'Agotado']];
 
 /** Barra lateral de filtros de la tienda. */
-export function FilterSidebar({ base, filters: f, onChange, cart, open, children }: Props) {
+export function FilterSidebar({ base, filters: f, onChange, cart, open, id = 'rpm-shop-filters', children }: Props) {
   const { branchId } = useCatalog();
   const count = (group: FilterGroup, test: (p: Product) => boolean) => applyFilters(base, f, branchId, cart, group).filter(test).length;
   const toggle = <K extends 'priceKinds' | 'stockKinds'>(key: K, value: Filters[K][number]) => {
@@ -34,7 +34,7 @@ export function FilterSidebar({ base, filters: f, onChange, cart, open, children
   useEffect(() => { if (!f.need || quick.includes(f.need)) setOtherQty(''); }, [f.need]);
 
   return (
-    <aside className={`rpm-shop-side${open ? ' is-open' : ''}`} id="rpm-shop-filters" aria-label="Filtros">
+    <aside className={`rpm-shop-side${open ? ' is-open' : ''}`} id={id} aria-label="Filtros">
       <div className="rpm-shop-side-head"><h2>Filtros</h2><button onClick={() => onChange(emptyFilters)}>Limpiar todo</button></div>
       <fieldset>
         <legend>¿Cuántas unidades necesitas?</legend>
@@ -50,7 +50,7 @@ export function FilterSidebar({ base, filters: f, onChange, cart, open, children
         <legend>Precio mayorista para</legend>
         {tierOptions.map(([v, l]) => (
           <label key={v} className="rpm-shop-check is-radio">
-            <input type="radio" name="rpm-shop-tier" checked={f.tierMin === v} onChange={() => onChange({ ...f, tierMin: v })} />
+            <input type="radio" name={`${id}-tier`} checked={f.tierMin === v} onChange={() => onChange({ ...f, tierMin: v })} />
             <span>{l}</span><em>{count('tier', p => !v || (tiersOf(p, branchId).at(-1)?.min ?? 0) >= v)}</em>
           </label>
         ))}

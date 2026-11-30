@@ -6,7 +6,7 @@ import { addToQuote } from '../model/addToQuote';
 import { cardQty, clampQty } from '../model/cardQty';
 
 /** Cantidad (− / campo / +) y botón "Agregar" de la tarjeta de producto. */
-export function BuyBox({ product, branchId, q, left, name }: { product: Product; branchId: string; q: number; left: number | null; name: string }) {
+export function BuyBox({ product, branchId, q, left, name, addLabel = 'Agregar' }: { product: Product; branchId: string; q: number; left: number | null; name: string; addLabel?: string }) {
   const closed = left === 0;
   const [draft, setDraft] = useState(String(q));
   const [added, setAdded] = useState(false);
@@ -38,7 +38,7 @@ export function BuyBox({ product, branchId, q, left, name }: { product: Product;
         <button aria-label="Agregar una unidad" disabled={closed || (left !== null && q >= left)} onClick={() => commit(Number(draft) + 1)}><Plus size={16} aria-hidden /></button>
       </div>
       <button className={`r7-card-add${added ? ' is-added' : ''}`} disabled={closed} onClick={add}>
-        {closed ? 'Sin disponibilidad' : added ? <><Check size={16} aria-hidden /> Agregado</> : 'Agregar'}
+        {closed ? 'Sin disponibilidad' : added ? <><Check size={16} aria-hidden /> Agregado</> : addLabel}
       </button>
     </div>
   );

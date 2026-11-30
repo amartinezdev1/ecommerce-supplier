@@ -5,7 +5,7 @@ import type { Rule } from '@/entities/catalog';
 import { api } from '@/shared/api';
 import { toCents } from '@/shared/lib/cents';
 import { toast } from '@/shared/model/toast';
-import { Field, Select } from '@/shared/ui';
+import { Field, PairsEditor, Select } from '@/shared/ui';
 
 const defaults: Rule[] = [
   { type: 'units', name: 'Descuento por cantidad total', threshold: 12, discountBps: 500, enabled: false },
@@ -24,6 +24,7 @@ export function SettingsForm() {
   const [rules, setRules] = useState<RuleRow[]>(() => (c.rules.length ? c.rules : defaults).map(toRow));
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [faq, setFaq] = useState(() => (c.faq || []).map(f => ({ a: f.q, b: f.a })));
   const patch = (key: number, next: Partial<RuleRow>) => setRules(rs => rs.map(r => (r.key === key ? { ...r, ...next } : r)));
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -35,6 +36,7 @@ export function SettingsForm() {
       for (const b of next.branches) { b.name = v('name-' + b.id).trim(); b.phone = v('phone-' + b.id).trim(); b.address = v('address-' + b.id); b.hours = v('hours-' + b.id); }
       next.taxBps = v('tax') === '' ? null : Math.round(Number(v('tax')) * 100);
       next.demo = f.has('demo');
+      next.faq = faq.map(r => ({ q: r.a, a: r.b }));
       next.rules = rules.map(({ key, threshold, discount, ...r }) => ({
         ...r, name: r.name.trim(),
         threshold: r.type === 'spend' ? toCents(threshold) : Number(threshold),
@@ -79,6 +81,8 @@ export function SettingsForm() {
         ))}
       </div>
       <button type="button" className="rpm-text-btn" onClick={() => setRules(rs => [...rs, toRow({ type: 'units', name: 'Nueva regla', threshold: 12, discountBps: 500, enabled: false })])}>Agregar regla</button>
+      <h2>Preguntas frecuentes</h2>
+      <PairsEditor title="Preguntas generales" hint="Se muestran en todas las páginas de producto, después de las preguntas propias de cada artículo. Ejemplos: retiro, facturación, vigencia de la cotización." labels={['Pregunta', 'Respuesta']} limits={[200, 1000]} max={30} rows={faq} onChange={setFaq} addLabel="Agregar pregunta" long />
       <div className="rpm-form-grid">
         <Field label="Impuesto (%) · Vacío = por confirmar" name="tax" type="number" min={0} max={100} step={0.01} defaultValue={c.taxBps === null ? '' : c.taxBps / 100} />
         <label className="rpm-check"><input name="demo" type="checkbox" defaultChecked={c.demo} />Catálogo de muestra (precios ilustrativos)</label>

@@ -1,2 +1,2 @@
-export type { Product, Tier, Inventory, PriceLabel } from './model/types';
+export type { Product, Tier, Inventory, PriceLabel, Spec, Faq } from './model/types';
 export * from './model/pricing';
