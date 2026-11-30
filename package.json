@@ -7,9 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "predev": "node scripts/prepare-client.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/prepare-client.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -22,22 +20,21 @@
     "db:demo": "node --env-file-if-exists=.env.local scripts/update-demo.mjs"
   },
   "dependencies": {
-    "next": "16.3.4",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.86.0",
     "fflate": "^0.8.3",
-    "lucide": "^1.78.0",
+    "lucide-react": "^1.84.0",
+    "next": "16.3.4",
     "pdf-lib": "^1.17.1",
     "pg": "^8.16.3",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.86.0"
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@types/node": "22.19.19",
+    "@types/pg": "^8.15.6",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@types/pg": "^8.15.6",
-    "typescript": "5.9.3",
-    "esbuild": "^0.25.12"
+    "typescript": "5.9.3"
   }
 }
