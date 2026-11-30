@@ -2,7 +2,7 @@
 
 Las fotografías de `public/images/rpm/` son ilustrativas y sustituyen los recortes pequeños del prototipo. No acreditan el modelo, marca, características o existencias de productos reales. Se reemplazan por las fotografías del catálogo al importar o editar un artículo en administración.
 
-Se sirven desde el propio sitio, en WebP, a 1600 px de ancho para productos, 2400 px para el ambiente principal y 900 × 1200 px para el carrusel de categorías del inicio. Las tarjetas utilizan `object-fit: cover`; la ficha del producto utiliza `contain` para ver la fotografía completa. El encuadre se configura en `lib/photos-client.js` sin modificar el archivo original.
+Se sirven desde el propio sitio, en WebP, a 1600 px de ancho para productos, 2400 px para el ambiente principal y 900 × 1200 px para el carrusel de categorías del inicio. Las tarjetas utilizan `object-fit: cover`; la ficha del producto utiliza `contain` para ver la fotografía completa. El encuadre se configura en `src/shared/ui/Photo.tsx` sin modificar el archivo original.
 
 Fuente: Unsplash, [licencia](https://unsplash.com/license). Enlaces a los archivos originales utilizados:
 
