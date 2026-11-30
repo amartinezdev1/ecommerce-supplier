@@ -6,7 +6,7 @@ import type { Product } from '@/entities/product';
 import { api } from '@/shared/api';
 import { toCents } from '@/shared/lib/cents';
 import { toast } from '@/shared/model/toast';
-import { Dialog, Field, Photo, Select } from '@/shared/ui';
+import { Dialog, Field, PairsEditor, Photo, Select } from '@/shared/ui';
 
 type TierRow = { min: string; price: string };
 type BranchForm = { enabled: boolean; price: string; stock: string; tiers: TierRow[] };
@@ -24,6 +24,8 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
   const [uploadStatus, setUploadStatus] = useState('JPG, PNG o WEBP · Hasta 4 MB');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [specs, setSpecs] = useState(() => (original.specs || []).map(s => ({ a: s.label, b: s.value })));
+  const [faq, setFaq] = useState(() => (original.faq || []).map(f => ({ a: f.q, b: f.a })));
   const [inv, setInv] = useState<Record<string, BranchForm>>(() => Object.fromEntries(branches.map(b => {
     const v = original.inventory[b.id] || { priceCents: 0, stock: null, enabled: false, tiers: [] };
     const tiers = v.tiers.map(t => ({ min: String(t.min), price: (t.priceCents / 100).toFixed(2) }));
@@ -47,6 +49,7 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
     try {
       const p: Product = {
         ...original, photo, sku: v('sku').trim(), name: v('name').trim(), cat: v('cat').trim(), description: v('description'),
+        specs: specs.map(r => ({ label: r.a, value: r.b })), faq: faq.map(r => ({ q: r.a, a: r.b })),
         active: f.has('active'), priceLabel: v('priceLabel') === 'emprendedor' ? 'emprendedor' : 'mayorista',
         inventory: Object.fromEntries(branches.map(b => {
           const x = inv[b.id];
@@ -78,6 +81,8 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
         <Select label="Nombre del precio por cantidad" name="priceLabel" defaultValue={original.priceLabel || 'mayorista'}
           options={[['mayorista', 'Precio mayorista'], ['emprendedor', 'Precio emprendedor · Ideal para emprendedores']]} />
         <label>Descripción<textarea name="description" maxLength={4000} defaultValue={original.description || ''} /></label>
+        <PairsEditor title="Ficha técnica" hint="Un dato por fila, por ejemplo: Contenido neto · 5 L. El código y la categoría se muestran siempre." labels={['Dato', 'Valor']} limits={[60, 200]} max={30} rows={specs} onChange={setSpecs} addLabel="Agregar dato" />
+        <PairsEditor title="Preguntas de este producto" hint="Se muestran antes de las preguntas generales de la tienda." labels={['Pregunta', 'Respuesta']} limits={[200, 1000]} max={20} rows={faq} onChange={setFaq} addLabel="Agregar pregunta" long />
         <label>Fotografía<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e.target.files?.[0])} /></label>
         <p className="rpm-muted">{uploadStatus}</p>
         <Photo src={photo} label={original.name} className="rpm-admin-photo" />

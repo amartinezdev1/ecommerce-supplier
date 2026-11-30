@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { useCatalog } from '@/entities/catalog';
 import { useCart } from '@/entities/cart';
@@ -8,7 +9,7 @@ import { BuyBox, QuantityLadder, clampQty, useCardQtys } from '@/features/add-to
 import { FavoriteButton } from '@/features/toggle-favorite';
 import { Photo } from '@/shared/ui';
 import { moneyCents } from '@/shared/lib/format';
-import { openOverlay } from '@/shared/model/overlay';
+import { routes } from '@/shared/config/routes';
 
 /** Tarjeta mayorista: escalera de precios por cantidad, cantidad editable y disponibilidad restante. */
 export function ProductCard({ product: p }: { product: Product }) {
@@ -18,13 +19,12 @@ export function ProductCard({ product: p }: { product: Product }) {
   const ts = tiersOf(p, branchId), left = leftOf(p, branchId, inCart), q = clampQty(chosen, left);
   const [avail, tone] = availText(p, branchId, inCart);
   const best = bestSaving(p, branchId);
-  const open = () => openOverlay({ kind: 'product', id: p.id });
   const volumeUrl = branchWhatsapp(branch, `Hola, quiero consultar precio mayorista de ${p.name}${p.sku ? ` (${p.sku})` : ''}.`);
 
   return (
     <article className="r7-card" data-card={p.id}>
       <div className="r7-card-media">
-        <button className="r7-card-photo" aria-label={`Ver ${p.name}`} onClick={open}><Photo src={p.photo} label={p.name} /></button>
+        <Link className="r7-card-photo" aria-label={`Ver ${p.name}`} href={routes.product(p)}><Photo src={p.photo} label={p.name} /></Link>
         {ts.length > 0 && (p.priceLabel === 'emprendedor'
           ? <span className="r7-card-tag is-emp"><Star size={16} aria-hidden />Ideal para emprendedores</span>
           : <span className="r7-card-tag">Precio mayorista</span>)}
@@ -33,7 +33,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       </div>
       <div className="r7-card-body">
         <p className="r7-card-meta"><span>{p.cat}</span><span className={`r7-avail is-${tone}`}>{avail}</span></p>
-        <h3><button onClick={open}>{p.name}</button></h3>
+        <h3><Link href={routes.product(p)}>{p.name}</Link></h3>
         {p.description && <p className="r7-card-desc">{p.description}</p>}
         {ts.length ? <QuantityLadder product={p} branchId={branchId} q={q} left={left} /> : (
           <>

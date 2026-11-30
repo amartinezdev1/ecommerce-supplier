@@ -169,3 +169,29 @@ html:has(#r5-dialog-host dialog[open]){scrollbar-gutter:stable}
 #rpm-reference-home .rpm-product-validation:empty{display:none}
 #rpm-reference-home .rpm-product-unavailable{font-size:14px;line-height:1.6;color:#777582;margin-bottom:14px}
 @media(max-width:600px){#rpm-reference-home dialog.rpm-product-layer .rpm-product-drawer{width:100%;max-width:none;border-radius:0}#rpm-reference-home .rpm-product-drawer>header{padding:20px!important}#rpm-reference-home dialog.rpm-product-layer h2{font-size:24px}#rpm-reference-home .rpm-product-drawer .rpm-modal-content{padding:20px}#rpm-reference-home .rpm-product-drawer .rpm-product-photo{height:clamp(200px,30vh,280px);margin-bottom:20px}#rpm-reference-home .rpm-product-drawer .rpm-drawer-footer{padding:16px 20px max(16px,env(safe-area-inset-bottom))}#rpm-reference-home .rpm-product-description{font-size:15px}#rpm-reference-home .rpm-product-price strong{font-size:28px}#rpm-reference-home .rpm-product-add{font-size:14px}#rpm-reference-home .rpm-product-purchase{margin-bottom:14px}}
+
+/* Los filtros conservan sus controles compactos dentro del panel de la tienda. */
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-side{background:transparent;border-radius:0}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content fieldset{display:flow-root;padding:20px 0;border-bottom:1px solid var(--rpm-soft-border)}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content legend{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:12px}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content label.rpm-shop-check{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;flex-direction:row;gap:10px;min-height:44px;padding:10px 8px;border:1px solid transparent;border-radius:10px;font-size:14px;line-height:1.4;text-align:left}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content label.rpm-shop-check:has(input:checked){background:#f1f6e8;border-color:#dee8cc;color:var(--rpm-text)}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-check input:is([type=radio],[type=checkbox]){width:18px;height:18px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;appearance:auto;accent-color:var(--rpm-olive);box-shadow:none}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-check em{display:inline-grid;place-items:center;min-width:24px;min-height:24px;margin:0;padding:2px 6px;border-radius:8px;background:#eeefeb;color:var(--rpm-subtle);font-size:12px}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-range{height:28px;margin:10px 9px}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content input[type=range]{width:100%;height:22px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;appearance:none;-webkit-appearance:none}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-range-labels{gap:12px;font-size:13px}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-range-labels span{padding:5px 10px;border:1px solid var(--rpm-soft-border);border-radius:8px;background:#fff;color:var(--rpm-text)}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-qty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;clear:both}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-qty button{min-height:42px;border-radius:10px}
+#rpm-reference-home .r5-dialog .rpm-shop-mobile-filter-content .rpm-shop-qty-other{margin-top:10px;font-size:16px}
+@media(max-width:600px){
+  #rpm-reference-home .rpm-shop-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+}
+/* Listas editables de pares (ficha técnica y preguntas frecuentes) y moderación de opiniones. */
+.rpm-pairs{display:grid;gap:10px}
+.rpm-pairs .rpm-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
+.rpm-pairs .rpm-pair.is-long{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+@media(max-width:700px){.rpm-pairs .rpm-pair,.rpm-pairs .rpm-pair.is-long{grid-template-columns:1fr}}
+#rpm-reference-home .rpm-admin-review>div>p{margin:4px 0}
+.rpm-review-show{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}

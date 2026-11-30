@@ -7,7 +7,7 @@ import { api } from '@/shared/api';
 import { toast } from '@/shared/model/toast';
 
 const tabs: [string, string, boolean][] = [
-  ['/admin', 'Artículos', false], ['/admin/importar', 'Importar Excel', false], ['/admin/cotizaciones', 'Cotizaciones', false],
+  ['/admin', 'Artículos', false], ['/admin/importar', 'Importar Excel', false], ['/admin/cotizaciones', 'Cotizaciones', false], ['/admin/opiniones', 'Opiniones', false],
   ['/admin/configuracion', 'Sucursales y precios', true], ['/admin/equipo', 'Personal', true],
 ];
 

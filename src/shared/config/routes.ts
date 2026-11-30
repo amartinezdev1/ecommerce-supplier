@@ -1,7 +1,10 @@
+import { slugify } from '@/shared/lib/format';
+
 /** Direcciones de la tienda. */
 export const routes = {
   home: '/',
   shop: '/tienda',
+  product: (p: { id: number; cat: string; name: string }) => `/${slugify(p.cat) || 'sin-categoria'}/${slugify(p.name) || 'producto'}/${p.id}`,
   offers: '/ofertas',
   news: '/novedades',
   best: '/mas-vendidos',

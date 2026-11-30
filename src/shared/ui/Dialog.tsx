@@ -49,7 +49,7 @@ export function Dialog({ title, subtitle, onClose, children, footer, narrow, dra
       <section className={`r5-dialog${narrow ? ' narrow' : ''}${drawer ? ' rpm-quote-drawer' : ''}${product ? ' rpm-product-drawer' : ''}`} tabIndex={-1} aria-labelledby="r5-dialog-title">
         <header>
           <div>
-            {drawer && <span className="rpm-drawer-eyebrow">{product ? eyebrow : 'TU PRÓXIMA COMPRA'}</span>}
+            {drawer && <span className="rpm-drawer-eyebrow">{eyebrow ?? (product ? undefined : 'TU PRÓXIMA COMPRA')}</span>}
             <h2 id="r5-dialog-title">{title}</h2>
             {(subtitle || drawer) && <p>{subtitle}</p>}
           </div>
