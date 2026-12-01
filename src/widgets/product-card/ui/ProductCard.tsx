@@ -4,7 +4,7 @@ import { Star } from 'lucide-react';
 import { useCatalog } from '@/entities/catalog';
 import { useCart } from '@/entities/cart';
 import { branchWhatsapp } from '@/entities/branch';
-import { availText, baseCents, bestSaving, leftOf, tiersOf, type Product } from '@/entities/product';
+import { availText, baseCents, bestSaving, leftOf, minQtyOf, tiersOf, type Product } from '@/entities/product';
 import { BuyBox, QuantityLadder, clampQty, useCardQtys } from '@/features/add-to-quote';
 import { FavoriteButton } from '@/features/toggle-favorite';
 import { Photo } from '@/shared/ui';
@@ -15,8 +15,10 @@ import { routes } from '@/shared/config/routes';
 export function ProductCard({ product: p }: { product: Product }) {
   const { branchId, branch } = useCatalog();
   const inCart = useCart()[p.id] || 0;
-  const chosen = useCardQtys()[p.id] || 1;
-  const ts = tiersOf(p, branchId), left = leftOf(p, branchId, inCart), q = clampQty(chosen, left);
+  // Compra mínima pendiente: lo que falta para llegar al mínimo, contando lo que ya está en la selección.
+  const min = Math.max(1, minQtyOf(p) - inCart);
+  const chosen = useCardQtys()[p.id] || min;
+  const ts = tiersOf(p, branchId), left = leftOf(p, branchId, inCart), q = clampQty(chosen, left, min);
   const [avail, tone] = availText(p, branchId, inCart);
   const best = bestSaving(p, branchId);
   const volumeUrl = branchWhatsapp(branch, `Hola, quiero consultar precio mayorista de ${p.name}${p.sku ? ` (${p.sku})` : ''}.`);
@@ -35,7 +37,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <p className="r7-card-meta"><span>{p.cat}</span><span className={`r7-avail is-${tone}`}>{avail}</span></p>
         <h3><Link href={routes.product(p)}>{p.name}</Link></h3>
         {p.description && <p className="r7-card-desc">{p.description}</p>}
-        {ts.length ? <QuantityLadder product={p} branchId={branchId} q={q} left={left} /> : (
+        {ts.length ? <QuantityLadder product={p} branchId={branchId} q={q} left={left} min={min} /> : (
           <>
             <p className="r7-unit"><span>Precio por unidad</span><b>{moneyCents(baseCents(p, branchId))}</b></p>
             <p className="r7-ask">¿Compras por volumen? {volumeUrl
@@ -43,8 +45,8 @@ export function ProductCard({ product: p }: { product: Product }) {
               : 'Consulta precio mayorista en tu sucursal.'}</p>
           </>
         )}
-        <p className="r7-card-incart">{inCart ? `${inCart} en tu cotización` : ''}</p>
-        <BuyBox product={p} branchId={branchId} q={q} left={left} name={p.name} />
+        <p className="r7-card-incart">{inCart ? `${inCart} en tu cotización` : minQtyOf(p) > 1 ? `Compra mínima: ${minQtyOf(p)} unidades` : ''}</p>
+        <BuyBox product={p} branchId={branchId} q={q} left={left} min={min} name={p.name} />
       </div>
     </article>
   );

@@ -11,8 +11,14 @@ export type Product = {
   cat: string;
   description?: string;
   photo: string;
+  /** Fotos adicionales, en orden, después de la principal (máximo 8). */
+  photos?: string[];
   active: boolean;
   priceLabel?: PriceLabel;
+  /** Unidades mínimas por compra (sin valor = 1). */
+  minQty?: number;
+  /** false = no suma unidades con los demás productos de su categoría para alcanzar sus escalones. */
+  mixCategory?: boolean;
   /** Ficha técnica: pares dato / valor. */
   specs?: Spec[];
   /** Preguntas propias del producto (se muestran antes de las generales de la tienda). */
