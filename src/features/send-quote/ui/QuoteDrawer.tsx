@@ -90,7 +90,7 @@ export function QuoteDrawer({ onClose }: { onClose: () => void }) {
               <Photo src={l.photo} label={l.name} />
               <div className="rpm-quote-item-copy">
                 <h3>{l.name}</h3>
-                <p>{l.sku} · {moneyCents(l.unitCents)} c/u{l.tier ? ` · Desde ${l.tier} unidades` : ''}</p>
+                <p>{l.sku} · {moneyCents(l.unitCents)} c/u{l.tier ? ` · Desde ${l.tier} unidades${l.pooled && l.tierQty > l.qty ? ` de ${l.cat}` : ''}` : ''}</p>
                 <div className="rpm-quote-item-controls">
                   <div className="r5-quantity">
                     <button aria-label={`Reducir cantidad de ${l.name}`} onClick={() => setQty(l.id, l.qty - 1)}>−</button>
@@ -99,7 +99,7 @@ export function QuoteDrawer({ onClose }: { onClose: () => void }) {
                   </div>
                   <button className="rpm-quote-remove" aria-label={`Quitar ${l.name}`} onClick={() => cart.remove(l.id)}><Trash2 size={16} aria-hidden /></button>
                 </div>
-                {l.next && <small className="rpm-tier-hint">{l.next.remaining} más para {moneyCents(l.next.priceCents)} c/u</small>}
+                {l.next && <small className="rpm-tier-hint">{l.next.remaining} más{l.pooled ? ` de ${l.cat}` : ''} para {moneyCents(l.next.priceCents)} c/u</small>}
               </div>
               <strong>{moneyCents(l.lineCents)}</strong>
             </article>

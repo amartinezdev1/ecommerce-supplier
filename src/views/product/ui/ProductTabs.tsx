@@ -37,6 +37,16 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
     return () => window.removeEventListener('hashchange', open);
   }, [ids]);
 
+  // En móvil la fila de pestañas se desplaza para que la pestaña activa siempre quede a la vista.
+  useEffect(() => {
+    const list = root.current?.querySelector<HTMLElement>('.rpm-detail-tablist');
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !tab) return;
+    const left = tab.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft, right = left + tab.offsetWidth;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (left < list.scrollLeft || right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: Math.max(0, left - 16), behavior: reduce ? 'instant' : 'smooth' });
+  }, [index]);
+
   const onKeyDown = (e: KeyboardEvent) => {
     const last = tabs.length - 1;
     const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[e.key];
@@ -56,7 +66,8 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
       </div>
       <div
         className="rpm-detail-slider"
-        onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        // Deslizar dentro de un carrusel (productos relacionados) mueve el carrusel, no cambia de pestaña.
+        onTouchStart={e => { touch.current = (e.target as Element).closest('.r7-row-scroller') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={e => {
           const start = touch.current; touch.current = null;
           if (!start) return;

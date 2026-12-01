@@ -2,24 +2,31 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useCatalog } from '@/entities/catalog';
-import { inventoryOf, tiersOf, type Faq } from '@/entities/product';
+import { isListed, mixesCategory, recent, relatedProducts, tiersOf, useRecent, type Faq, type Product } from '@/entities/product';
 import { categoryHref } from '@/entities/category';
 import type { ProductReviews as ReviewData } from '@/entities/review';
-import { Photo } from '@/shared/ui';
 import { routes } from '@/shared/config/routes';
 import { PurchasePanel } from './ui/PurchasePanel';
 import { ProductDetails } from './ui/ProductDetails';
 import { ProductFaq } from './ui/ProductFaq';
 import { ProductReviews } from './ui/ProductReviews';
-import { RelatedProducts } from './ui/RelatedProducts';
+import { ProductCarousel } from './ui/ProductCarousel';
+import { ProductGallery } from './ui/ProductGallery';
 import { ProductTabs, type ProductTab } from './ui/ProductTabs';
 
-const VOLUME_FAQ: Faq = { q: '¿Cómo se aplica el precio por volumen?', a: 'El precio por unidad depende de la cantidad de este producto en tu selección. Al llegar a un escalón, todas las unidades pasan a ese precio.' };
+const volumeFaq = (p: Product): Faq => ({
+  q: '¿Cómo se aplica el precio por volumen?',
+  a: mixesCategory(p)
+    ? `El escalón se calcula con todas las unidades de ${p.cat} en tu selección: puedes combinar este producto con otros de la misma categoría. Al llegar a un escalón, todas las unidades de este producto pasan a ese precio.`
+    : 'El precio por unidad depende de la cantidad de este producto en tu selección. Al llegar a un escalón, todas las unidades pasan a ese precio.',
+});
 
 /** Página de producto: compra, descripción y ficha técnica, preguntas, opiniones y productos relacionados. */
 export function ProductView({ id, initialReviews }: { id: number; initialReviews: ReviewData }) {
   const { products, branchId, branch, config } = useCatalog();
   const banner = useRef<HTMLElement>(null);
+  const recentIds = useRecent();
+  useEffect(() => { recent.hydrate(); recent.visit(id); }, [id]);
   useEffect(() => {
     const el = banner.current, root = document.getElementById('rpm-reference-home');
     const header = root?.querySelector('.r5-header'), bar = root?.querySelector('.r5-utility');
@@ -40,14 +47,15 @@ export function ProductView({ id, initialReviews }: { id: number; initialReviews
   if (!p) return <div className="r5-container rpm-empty"><h1>Producto no disponible</h1><Link href={routes.shop}>Volver a la tienda</Link></div>;
 
   const tiers = tiersOf(p, branchId);
-  const faq = [...(p.faq || []), ...(tiers.length ? [VOLUME_FAQ] : []), ...(config.faq || [])];
+  const faq = [...(p.faq || []), ...(tiers.length ? [volumeFaq(p)] : []), ...(config.faq || [])];
   const askHref = branch?.phone ? `https://wa.me/${branch.phone}?text=${encodeURIComponent(`Hola, tengo una consulta sobre ${p.sku} · ${p.name}`)}` : null;
-  const related = products.filter(x => x.id !== id && x.active && x.cat === p.cat && inventoryOf(x, branchId)?.enabled).slice(0, 4);
+  const related = relatedProducts(p, products, branchId);
+  const seen = recentIds.filter(x => x !== p.id).map(x => products.find(o => o.id === x)).filter((o): o is Product => !!o && isListed(o, branchId)).slice(0, 10);
   const tabs: ProductTab[] = [
     { id: 'descripcion', label: 'Descripción y ficha técnica', content: <ProductDetails product={p} /> },
     ...(faq.length ? [{ id: 'preguntas', label: 'Preguntas frecuentes', content: <ProductFaq items={faq} askHref={askHref} /> }] : []),
     { id: 'opiniones', label: initialReviews.summary.count ? `Opiniones (${initialReviews.summary.count})` : 'Opiniones', content: <ProductReviews productId={p.id} productName={p.name} volumeFrom={tiers[0]?.min ?? null} initial={initialReviews} /> },
-    ...(related.length ? [{ id: 'relacionados', label: 'Productos relacionados', content: <RelatedProducts category={p.cat} products={related} /> }] : []),
+    ...(related.length ? [{ id: 'relacionados', label: 'Productos relacionados', content: <ProductCarousel id="relacionados" title="Productos relacionados" products={related} action={<Link href={categoryHref(p.cat)}>Ver toda la categoría {p.cat}</Link>} /> }] : []),
   ];
 
   return <div className="rpm-wholesale-detail">
@@ -56,10 +64,14 @@ export function ProductView({ id, initialReviews }: { id: number; initialReviews
     </section>
     <div className="rpm-detail-body r5-container">
       <div className="rpm-detail-columns">
-        <div className="rpm-detail-gallery"><div className="rpm-detail-visual"><Photo src={p.photo} label={p.name} className="rpm-detail-image" /></div></div>
-        <PurchasePanel product={p} />
+        <ProductGallery key={p.id} product={p} />
+        <PurchasePanel product={p} rating={initialReviews.summary} />
       </div>
       <ProductTabs tabs={tabs} />
+      {seen.length > 0 && (
+        <ProductCarousel id="vistos" title="Vistos recientemente" products={seen} className="rpm-product-recent"
+          action={<button type="button" className="rpm-detail-inline-link" onClick={() => recent.clear()}>Borrar historial</button>} />
+      )}
     </div>
   </div>;
 }

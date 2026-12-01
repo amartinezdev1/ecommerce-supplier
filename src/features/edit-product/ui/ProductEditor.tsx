@@ -21,6 +21,7 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
     ? { id: 0, sku: '', name: '', cat: '', description: '', photo: 'p1', active: true, inventory: Object.fromEntries(branches.map(b => [b.id, { priceCents: 0, stock: null, enabled: false, tiers: [] }])) }
     : structuredClone(data.products.find(p => p.id === id)!);
   const [photo, setPhoto] = useState(original.photo);
+  const [photos, setPhotos] = useState<string[]>(original.photos || []);
   const [uploadStatus, setUploadStatus] = useState('JPG, PNG o WEBP · Hasta 4 MB');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,13 +35,23 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
   const patch = (b: string, next: Partial<BranchForm>) => setInv(s => ({ ...s, [b]: { ...s[b], ...next } }));
   const patchTier = (b: string, i: number, next: Partial<TierRow>) => setInv(s => ({ ...s, [b]: { ...s[b], tiers: s[b].tiers.map((t, k) => (k === i ? { ...t, ...next } : t)) } }));
 
+  const send = (file: File) => api<{ url: string }>('admin/upload', undefined, { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
   const upload = async (file?: File) => {
     if (!file) return;
     try {
-      const r = await api<{ url: string }>('admin/upload', undefined, { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      const r = await send(file);
       setPhoto(r.url); setUploadStatus('Fotografía cargada. Guarda el artículo para aplicarla.');
     } catch (e) { toast((e as Error).message); }
   };
+  const uploadMore = async (files: FileList | null) => {
+    const list = Array.from(files || []).slice(0, 8 - photos.length);
+    if (!list.length) { if (files?.length) toast('Máximo 8 fotos adicionales.'); return; }
+    for (const file of list) {
+      try { const r = await send(file); setPhotos(x => [...x, r.url].slice(0, 8)); }
+      catch (e) { toast((e as Error).message); break; }
+    }
+  };
+  const movePhoto = (i: number, d: number) => setPhotos(x => { const n = [...x], j = i + d; if (j < 0 || j >= n.length) return x; [n[i], n[j]] = [n[j], n[i]]; return n; });
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,7 +59,7 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
     setBusy(true); setStatus('Guardando…');
     try {
       const p: Product = {
-        ...original, photo, sku: v('sku').trim(), name: v('name').trim(), cat: v('cat').trim(), description: v('description'),
+        ...original, photo, photos, minQty: v('minQty') ? Number(v('minQty')) : undefined, mixCategory: f.has('mixCategory'), sku: v('sku').trim(), name: v('name').trim(), cat: v('cat').trim(), description: v('description'),
         specs: specs.map(r => ({ label: r.a, value: r.b })), faq: faq.map(r => ({ q: r.a, a: r.b })),
         active: f.has('active'), priceLabel: v('priceLabel') === 'emprendedor' ? 'emprendedor' : 'mayorista',
         inventory: Object.fromEntries(branches.map(b => {
@@ -86,6 +97,28 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
         <label>Fotografía<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e.target.files?.[0])} /></label>
         <p className="rpm-muted">{uploadStatus}</p>
         <Photo src={photo} label={original.name} className="rpm-admin-photo" />
+        <fieldset className="rpm-admin-photos">
+          <legend>Fotos adicionales ({photos.length} de 8)</legend>
+          <p className="rpm-muted">Se muestran después de la principal, en este orden.</p>
+          {photos.length > 0 && <ol>
+            {photos.map((src, i) => (
+              <li key={src + i}>
+                <Photo src={src} label={`Foto adicional ${i + 1}`} className="rpm-admin-photo-thumb" />
+                <div>
+                  <button type="button" className="rpm-text-btn" disabled={i === 0} onClick={() => movePhoto(i, -1)} aria-label={`Mover foto ${i + 1} antes`}>Antes</button>
+                  <button type="button" className="rpm-text-btn" disabled={i === photos.length - 1} onClick={() => movePhoto(i, 1)} aria-label={`Mover foto ${i + 1} después`}>Después</button>
+                  <button type="button" className="rpm-text-btn" onClick={() => setPhotos(x => x.filter((_, k) => k !== i))} aria-label={`Quitar foto ${i + 1}`}>Quitar</button>
+                </div>
+              </li>
+            ))}
+          </ol>}
+          {photos.length < 8 && <label>Agregar fotos<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => { uploadMore(e.target.files); e.target.value = ''; }} /></label>}
+        </fieldset>
+        <div className="rpm-form-grid">
+          <Field label="Compra mínima (unidades)" name="minQty" type="number" min={1} max={999999} step={1} defaultValue={original.minQty ? String(original.minQty) : ''} placeholder="1" />
+          <label className="rpm-check"><input name="mixCategory" type="checkbox" defaultChecked={original.mixCategory !== false} />Suma unidades con su categoría para alcanzar los escalones</label>
+        </div>
+        <p className="rpm-muted">Con la casilla activa, las unidades de otros productos de la misma categoría en la selección cuentan para el escalón de precio de este producto. Desactívala para productos que no deban mezclarse (por ejemplo, de margen bajo).</p>
         <div className="rpm-inventory-grid">
           {branches.map(b => {
             const x = inv[b.id];
