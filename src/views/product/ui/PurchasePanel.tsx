@@ -1,20 +1,18 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Minus, Plus, Share2, TrendingDown } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Minus, Plus, Share2 } from 'lucide-react';
 import { useCatalog } from '@/entities/catalog';
-import { useCart } from '@/entities/cart';
-import { baseCents, bestSaving, inventoryOf, leftOf, minQtyOf, mixesCategory, poolOf, selectionTotals, tiersOf, unitAt, type Product } from '@/entities/product';
+import { lineKey, parseLineKey, useCart, useCartUnits } from '@/entities/cart';
+import { availText, baseCents, hasVariants, inventoryOf, leftOf, minQtyOf, mixesCategory, poolOf, selectionTotals, tiersOf, unitAt, variantKey, variantLabel, type Product } from '@/entities/product';
 import { Stars, type ReviewSummary } from '@/entities/review';
 import { addToQuote } from '@/features/add-to-quote';
-import { useChangeBranch } from '@/features/change-branch';
+import { PriceRequest } from '@/features/request-price';
 import { FavoriteButton } from '@/features/toggle-favorite';
 import { routes } from '@/shared/config/routes';
 import { moneyCents, unitsText } from '@/shared/lib/format';
-import { openOverlay } from '@/shared/model/overlay';
-import { branchStock, otherBranchWithStock } from './branchStock';
 import { RuleProgress } from './RuleProgress';
-
-const pct = (price: number, base: number) => (base > 0 ? Math.max(0, Math.round((1 - price / base) * 100)) : 0);
+import { VariantPicker, firstChoice } from './VariantPicker';
 
 /** Comparte el producto: menú del teléfono si existe; si no, WhatsApp. */
 function share(p: Product) {
@@ -24,26 +22,31 @@ function share(p: Product) {
 }
 
 /**
- * Nombre, calificación, precio según la cantidad, escalones por volumen (que suman toda la categoría),
- * compra mínima, avance hacia el descuento general y disponibilidad por sucursal.
+ * Compra del producto: filas de precio por cantidad (los escalones suman toda la categoría). La fila que aplica se abre
+ * con el contador y el total. Un solo botón agrega y después lleva a la cotización.
  */
 export function PurchasePanel({ product: p, rating }: { product: Product; rating: ReviewSummary }) {
   const { products, branchId, branch, config } = useCatalog();
-  const changeBranch = useChangeBranch();
   const cart = useCart();
-  const inCart = cart[p.id] || 0;
-  const left = leftOf(p, branchId, inCart);
+  const units = useCartUnits();
+  const variants = hasVariants(p);
+  const [choice, setChoice] = useState(() => firstChoice(p, branchId));
+  const variant = variants ? variantKey(choice) : undefined;
+  // `inCart` es de este color y talla; `productInCart` suma todos los del producto.
+  const inCart = cart[lineKey(p.id, variant)] || 0, productInCart = units[p.id] || 0;
+  const left = leftOf(p, branchId, inCart, variant), productLeft = leftOf(p, branchId, productInCart);
   const available = !!inventoryOf(p, branchId)?.enabled;
   const max = left === null ? 999999 : left;
-  // Lo que falta para la compra mínima, contando lo que ya está en la selección.
-  const min = Math.max(1, minQtyOf(p) - inCart);
+  // Lo que falta para la compra mínima. Con colores y tallas se puede completar entre varias líneas (se revisa en la cotización).
+  const min = variants ? 1 : Math.max(1, minQtyOf(p) - inCart);
   const initial = () => (max >= min ? String(min) : '0');
   const [draft, setDraft] = useState(initial);
   const [added, setAdded] = useState(false);
   const [actionsVisible, setActionsVisible] = useState(true);
   const actions = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLSpanElement>(null);
+  const refocus = useRef('');
   useEffect(() => { setDraft(initial()); setAdded(false); }, [branchId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!added) return; const t = setTimeout(() => setAdded(false), 1800); return () => clearTimeout(t); }, [added]);
   // La barra fija de móvil aparece solo cuando los botones principales salen de la pantalla.
   useEffect(() => {
     const el = actions.current;
@@ -60,29 +63,42 @@ export function PurchasePanel({ product: p, rating }: { product: Product; rating
   const shownQty = valid ? qty : min;
   // Escalón por categoría: cuentan las unidades de este producto y las de su categoría que ya están en la selección.
   const mixes = mixesCategory(p);
-  const pool = poolOf(p, products, cart, branchId);
+  const pool = poolOf(p, products, units, branchId);
   const poolUnits = pool.reduce((s, x) => s + x.qty, 0);
-  const tierQty = inCart + shownQty + poolUnits;
+  const counted = productInCart + poolUnits;
+  const tierQty = counted + shownQty;
   const unit = unitAt(p, branchId, tierQty);
   const activeMin = rows.filter(t => tierQty >= t.min).at(-1)?.min;
   const next = tiers.find(t => t.min > tierQty);
-  const of = mixes ? ` de ${p.cat}` : ''; // los escalones cuentan unidades de toda la categoría
-  const totals = selectionTotals(products, cart, branchId, { id: p.id, qty: inCart + shownQty });
-  const soldOut = !available || (left === 0 && inCart === 0) || max < min;
-  const alt = soldOut ? otherBranchWithStock(p, config.branches, branchId) : null;
+  const totals = selectionTotals(products, units, branchId, { id: p.id, qty: productInCart + shownQty });
+  const soldOut = !available || productLeft === 0 || (!variants && max < min);
+  // Se agotó lo que queda de este color y talla, pero falta para el siguiente precio: se completa con otro.
+  const capped = variants && left !== null && qty >= max && !!next;
 
   const set = (value: number) => { setDraft(String(Math.max(min, Math.min(max, value)))); setAdded(false); };
-  const step = (delta: number) => set((Number.isFinite(qty) ? Math.floor(qty) : min) + delta);
+  const step = (delta: number) => { refocus.current = delta < 0 ? 'button:first-child' : 'button:last-child'; set((Number.isFinite(qty) ? Math.floor(qty) : min) + delta); };
   // Tocar un escalón pone la cantidad que falta para alcanzarlo con lo que ya hay en la selección.
-  const pick = (tierMin: number) => set(tierMin - inCart - poolUnits);
-  const add = (quote: boolean) => {
-    if (!valid || !addToQuote(p, branchId, qty)) return;
-    setAdded(true);
+  const pick = (tierMin: number) => set(tierMin - counted);
+  // Al llegar a otro escalón el contador pasa a esa fila: el control que se usaba conserva el foco.
+  useEffect(() => {
+    if (refocus.current) picker.current?.querySelector<HTMLElement>(refocus.current)?.focus({ preventScroll: true });
+    refocus.current = '';
+  }, [draft]);
+  const add = () => {
+    if (!valid || !addToQuote(p, branchId, qty, variant)) return;
     setDraft(max - qty > 0 ? '1' : '0');
-    if (quote) openOverlay({ kind: 'quote' });
+    setAdded(true);
   };
-  const addLabel = added ? <><Check size={18} aria-hidden />Agregado a mi selección</> : `Agregar ${valid ? unitsText(qty) + ' ' : ''}a mi selección`;
-  const openReviews = () => { if (location.hash === '#opiniones') window.dispatchEvent(new HashChangeEvent('hashchange')); };
+  const [stock, tone] = availText(p, branchId, inCart, variant);
+  const choose = (c: typeof choice) => {
+    const room = leftOf(p, branchId, cart[lineKey(p.id, variantKey(c))] || 0, variantKey(c));
+    setChoice(c); setAdded(false);
+    setDraft(d => String(Math.min(Math.max(1, Math.floor(Number(d)) || 1), room ?? 999999)));
+  };
+  const mine = Object.entries(cart).filter(([key]) => parseLineKey(key).id === p.id).map(([key, n]) => `${n} en ${variantLabel(parseLineKey(key).variant)}`);
+  const cta = added
+    ? <Link className="rpm-buy-cta is-added" href={routes.quote}><Check aria-hidden />Agregado. Ver mi cotización</Link>
+    : <button type="button" className="rpm-buy-cta" disabled={!valid} onClick={add}>Agregar a mi cotización</button>;
 
   return (
     <section className="rpm-detail-info" aria-labelledby="rpm-product-title">
@@ -93,87 +109,63 @@ export function PurchasePanel({ product: p, rating }: { product: Product; rating
           <FavoriteButton id={p.id} name={p.name} className="rpm-detail-favorite" />
         </div>
       </div>
+      <p className="rpm-buy-muted">Código {p.sku}</p>
       {rating.count > 0 && (
-        <a className="rpm-detail-rating" href="#opiniones" onClick={openReviews}>
+        <a className="rpm-detail-rating" href="#opiniones">
           <Stars value={rating.average} size={15} />
           <strong>{rating.average.toLocaleString('es-PA', { maximumFractionDigits: 1 })}</strong>
           <span>{rating.count} {rating.count === 1 ? 'opinión' : 'opiniones'}</span>
         </a>
       )}
-
       {!soldOut ? <>
-        <div className="rpm-detail-pricing">
-          <div><strong>{moneyCents(unit)}</strong><span>/ unidad {tierQty > shownQty ? `· escalón de ${unitsText(tierQty)}` : `con ${unitsText(shownQty)}`}</span></div>
-          <p>{unit < base ? `Precio base ${moneyCents(base)} · ahorras ${pct(unit, base)} % por volumen` : tiers.length ? `Ahorra hasta ${bestSaving(p, branchId)} % comprando por volumen` : config.demo ? 'Precio de ejemplo' : `Precio en ${branch?.name}`}</p>
-        </div>
-
-        <div className="rpm-detail-buy">
-          <div className="rpm-detail-quantity-row">
-            <div className="rpm-detail-quantity-label">
-              <label htmlFor="rpm-detail-quantity">Cantidad</label>
-              {minQtyOf(p) > 1 && <small>Compra mínima: {unitsText(minQtyOf(p))}{inCart ? ` · ya tienes ${inCart}` : ''}</small>}
-            </div>
-            <div className="rpm-detail-quantity">
-              <button type="button" aria-label="Quitar una unidad" disabled={!Number.isFinite(qty) || qty <= min} onClick={() => step(-1)}><Minus size={16} aria-hidden /></button>
-              <input id="rpm-detail-quantity" type="number" inputMode="numeric" min={min} max={max} step={1} value={draft} onChange={e => { setDraft(e.target.value); setAdded(false); }} />
-              <button type="button" aria-label="Agregar una unidad" disabled={qty >= max} onClick={() => step(1)}><Plus size={16} aria-hidden /></button>
-            </div>
-          </div>
-          {tiers.length > 0 && <>
-            {mixes && (
-              <div className="rpm-detail-pool">
-                <p><strong>El escalón suma todo lo de {p.cat}.</strong> {poolUnits
-                  ? `${shownQty}${inCart ? ` + ${inCart} que ya tienes` : ''} de este producto + ${poolUnits} de ${p.cat} en tu selección = ${unitsText(tierQty)}.`
-                  : `Combina este producto con otros de ${p.cat} para llegar antes al escalón.`}</p>
-                {pool.length > 0 && <ul aria-label={`Productos de ${p.cat} en tu selección`}>
-                  {pool.slice(0, 6).map(x => <li key={x.product.id}>{x.product.name} · {x.qty} u.</li>)}
-                  {pool.length > 6 && <li>y {pool.length - 6} más</li>}
-                </ul>}
-              </div>
-            )}
-            <div className="rpm-detail-ladder" role="group" aria-label={`Precio por cantidad${of}`}>
-              {rows.map(t => (
-                <button key={t.min} type="button" className={t.min === activeMin ? 'is-on' : undefined} aria-pressed={t.min === activeMin} disabled={t.min - inCart - poolUnits > max} onClick={() => pick(t.min)}>
-                  <span>Desde {unitsText(t.min)}</span>
-                  <small>{t.priceCents < base ? `−${pct(t.priceCents, base)} %` : ''}</small>
+        {variants && <VariantPicker product={p} branchId={branchId} value={choice} onChange={choose} />}
+        <div className="rpm-buy-rows" role="group" aria-label="Precio por cantidad">
+          {rows.map((t, i) => {
+            const on = t.min === activeMin;
+            // Con lo que ya hay en la cotización, un escalón puede quedar superado; con las existencias, inalcanzable.
+            const reachable = t.min - counted <= (variants ? productLeft ?? 999999 : max) && (rows[i + 1]?.min ?? Infinity) > counted + min;
+            return (
+              <div key={t.min} className={on ? 'is-on' : undefined}>
+                <button type="button" aria-pressed={on} disabled={!on && !reachable} onClick={() => { if (!on) pick(t.min); }}>
+                  <span>{t.min === 1 ? 'Por unidad' : `Desde ${t.min} unidades`}</span>
                   <b>{moneyCents(t.priceCents)} <small>c/u</small></b>
                 </button>
-              ))}
-            </div>
-            <p className="rpm-detail-nudge" role="status"><TrendingDown size={16} aria-hidden />
-              {next ? `Agrega ${next.min - tierQty} más${of} y paga ${moneyCents(next.priceCents)} c/u (−${pct(next.priceCents, base)} %).` : 'Ya tienes el mejor precio por volumen.'}
-            </p>
-          </>}
+                {on && (
+                  <div className="rpm-buy-pick">
+                    <span ref={picker} className="rpm-buy-step">
+                      <button type="button" aria-label="Quitar una unidad" disabled={!Number.isFinite(qty) || qty <= min} onClick={() => step(-1)}><Minus aria-hidden /></button>
+                      <input type="number" inputMode="numeric" aria-label="Cantidad" min={min} max={max} step={1} value={draft} onChange={e => { setDraft(e.target.value); setAdded(false); refocus.current = 'input'; }} />
+                      <button type="button" aria-label="Agregar una unidad" disabled={qty >= max} onClick={() => step(1)}><Plus aria-hidden /></button>
+                    </span>
+                    <p role="status">{valid
+                      ? <><strong>{moneyCents(unit * qty)}</strong><small>Total</small></>
+                      : <small>{max === 0 ? 'Ya agregaste todas las disponibles' : `Escribe entre ${min} y ${max}`}</small>}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
-
-        <p className="rpm-detail-total" role="status">
-          {valid ? <><span>Importe estimado</span><strong>{moneyCents(unit * qty)}</strong></> : <span>{max === 0 ? 'Ya agregaste todas las unidades disponibles.' : `Indica una cantidad entera entre ${min} y ${max}.`}</span>}
-        </p>
+        {tiers.length > 0 && <p className="rpm-buy-next">{capped ? <>Son todas las de {variantLabel(variant)}. Suma otro color o talla para pagar <b>{moneyCents(next!.priceCents)}</b> c/u</> : next ? <>Con <b>{next.min - tierQty} más</b>, cada una baja a <b>{moneyCents(next.priceCents)}</b></> : 'Ya tienes el mejor precio por unidad'}</p>}
+        {minQtyOf(p) > 1 && <p className="rpm-buy-muted">Compra mínima: {unitsText(minQtyOf(p))}{variants ? ', entre todos los colores y tallas' : ''}</p>}
+        {variants && mine.length > 0 && <p className="rpm-buy-muted">En tu cotización: {mine.join(', ')}.{tiers.length > 0 ? ' También cuentan para el precio.' : ''}</p>}
+        {!variants && tiers.length > 0 && counted > 0 && <p className="rpm-buy-muted">Este precio ya cuenta {counted === 1 ? 'la unidad' : `las ${counted} unidades`} {mixes ? `de ${p.cat} ` : ''}que tienes en tu cotización.</p>}
         <RuleProgress rules={config.rules} branchId={branchId} totals={totals} />
-        <div ref={actions} className="rpm-detail-actions">
-          <button type="button" className="rpm-detail-add" disabled={!valid} onClick={() => add(false)}>{addLabel}</button>
-          <button type="button" className="rpm-detail-request" disabled={!valid} onClick={() => add(true)}>Agregar y solicitar cotización</button>
-        </div>
+        <div ref={actions}>{cta}</div>
+        <p className="rpm-buy-facts"><span className={`is-${tone}`}>{stock}{variants && left ? ` en ${variantLabel(variant)}` : ''}</span><span>Retiro gratis en {branch?.name}</span>{!variants && inCart > 0 && !added && <Link href={routes.quote}>Ya tienes {unitsText(inCart)} en tu cotización</Link>}</p>
       </> : (
         <div className="rpm-detail-soldout">
-          <p><strong>{available && max < min && left !== 0 ? `No hay unidades suficientes para la compra mínima (${unitsText(minQtyOf(p))}) en ${branch?.name}` : `Agotado en ${branch?.name}`}</strong></p>
-          {alt !== null ? <>
-            <p>{branchStock(p, config.branches[alt].id)[0] === 'Por confirmar' ? `En ${config.branches[alt].name} la existencia está por confirmar.` : `Hay ${branchStock(p, config.branches[alt].id)[0]} en ${config.branches[alt].name}.`} Si cambias de sucursal, los precios de tu selección pasan a esa sucursal.</p>
-            <button type="button" className="rpm-detail-add" onClick={() => changeBranch(alt)}>Cambiar a {config.branches[alt].name}</button>
-          </> : <p>Por ahora no hay unidades en ninguna sucursal.</p>}
+          <p><strong>{productLeft === 0 && productInCart > 0 ? 'Ya tienes todas las unidades disponibles' : left ? `No alcanza para la compra mínima de ${unitsText(minQtyOf(p))}` : 'Agotado'}</strong></p>
+          <p>{productInCart > 0 ? <Link href={routes.quote}>Ver mi cotización</Link> : `Por ahora no hay unidades suficientes en ${branch?.name}.`}</p>
         </div>
       )}
 
-      {inCart > 0 && (
-        <div className="rpm-detail-purchase-notes">
-          <p>Ya tienes {unitsText(inCart)} en tu selección · <button type="button" className="rpm-detail-inline-link" onClick={() => openOverlay({ kind: 'quote' })}>Ver selección</button></p>
-        </div>
-      )}
+      <PriceRequest product={p} />
 
       {!soldOut && !actionsVisible && (
-        <div className="rpm-detail-sticky" role="region" aria-label="Agregar a mi selección">
+        <div className="rpm-detail-sticky" role="region" aria-label="Agregar a mi cotización">
           <div><strong>{valid ? moneyCents(unit * qty) : '—'}</strong><span>{valid ? `${unitsText(qty)} · ${moneyCents(unit)} c/u` : 'Revisa la cantidad'}</span></div>
-          <button type="button" className="rpm-detail-add" disabled={!valid} onClick={() => add(false)}>{added ? <><Check size={18} aria-hidden />Agregado</> : 'Agregar'}</button>
+          {added ? <Link className="rpm-buy-cta is-added" href={routes.quote}>Ver cotización</Link> : <button type="button" className="rpm-buy-cta" disabled={!valid} onClick={add}>Agregar</button>}
         </div>
       )}
     </section>

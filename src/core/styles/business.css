@@ -201,3 +201,141 @@ html:has(#r5-dialog-host dialog[open]){scrollbar-gutter:stable}
 #rpm-reference-home .rpm-admin-photos li>div{display:flex;flex-wrap:wrap;gap:6px}
 #rpm-reference-home .rpm-admin-photo-thumb{width:100%;height:110px;aspect-ratio:auto!important;border-radius:8px;background:#f4f5ef}
 #rpm-reference-home .rpm-admin-photo-thumb img{width:100%;height:100%;object-fit:contain!important}
+
+/* Cotización: página de revisión independiente. */
+#rpm-reference-home .rpm-quote-page-body{padding:28px var(--rpm-gutter) 72px;min-height:440px}
+#rpm-reference-home .rpm-quote-back{display:inline-flex;gap:8px;align-items:center;color:var(--rpm-text);text-decoration:none;font-size:13px;margin-bottom:26px}
+#rpm-reference-home .rpm-quote-demo{font-size:12px;color:var(--rpm-subtle);margin:0 0 18px}
+#rpm-reference-home .rpm-quote-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
+#rpm-reference-home .rpm-quote-selection{min-width:0}
+#rpm-reference-home .rpm-quote-section-heading{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rpm-soft-border);padding-bottom:20px}
+#rpm-reference-home .rpm-quote-section-heading h2,#rpm-reference-home .rpm-quote-summary h2{font-size:20px;font-weight:500;letter-spacing:-.4px;margin:0}
+#rpm-reference-home .rpm-quote-section-heading>span{font-size:12px;color:var(--rpm-subtle)}
+#rpm-reference-home .rpm-quote-product{display:grid;grid-template-columns:114px minmax(0,1fr) auto;gap:22px;padding:26px 0;border-bottom:1px solid var(--rpm-soft-border);align-items:start}
+#rpm-reference-home .rpm-quote-product-photo{display:block;width:114px;height:138px;border-radius:12px;overflow:hidden;background:#f7f7f5}
+#rpm-reference-home .rpm-quote-product-photo>.r5-photo{width:100%;height:100%;aspect-ratio:auto!important}
+#rpm-reference-home .rpm-quote-product-photo .rpm-image>img{object-fit:contain!important;object-position:center!important}
+#rpm-reference-home .rpm-quote-product-copy{min-width:0}
+#rpm-reference-home .rpm-quote-product-category{font-size:11.5px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--rpm-subtle);line-height:1.5}
+#rpm-reference-home .rpm-quote-product h3{font-size:var(--rpm-product-name-size);font-weight:var(--rpm-product-name-weight);line-height:var(--rpm-product-name-line);margin:6px 0}
+#rpm-reference-home .rpm-quote-product h3 a{color:inherit;text-decoration:none}
+#rpm-reference-home .rpm-quote-product-copy>p{font-size:13px;font-weight:400;margin:8px 0;line-height:1.45}
+#rpm-reference-home .rpm-quote-product-copy>.rpm-quote-product-sku{font-size:11px;color:var(--rpm-subtle);margin:0 0 10px}
+#rpm-reference-home .rpm-quote-product-copy del{margin-left:8px;color:var(--rpm-subtle);font-size:12px}
+#rpm-reference-home .rpm-quote-price-tag{display:inline-block;font-size:11px;line-height:1.5;padding:5px 9px;background:#f1f6e4;color:var(--rpm-olive);border-radius:6px}
+#rpm-reference-home .rpm-quote-line-total{font-size:var(--rpm-item-price-size);white-space:nowrap;font-weight:var(--rpm-item-price-weight);padding-top:20px}
+#rpm-reference-home .rpm-quote-controls{display:flex;align-items:center;gap:16px;margin-top:15px}
+#rpm-reference-home .rpm-quote-quantity{display:flex;align-items:center;height:44px;border:1px solid var(--rpm-soft-border);border-radius:14px;overflow:hidden;background:#fff;flex:none}
+#rpm-reference-home .rpm-quote-quantity button{width:40px;height:44px;min-height:0;padding:0;background:none;border:0;font:inherit;font-size:18px;color:var(--rpm-text);cursor:pointer}
+#rpm-reference-home .rpm-quote-quantity input{width:56px;height:42px;min-height:0;padding:0;border:0;border-radius:0;background:none;font:inherit;font-size:15px;text-align:center;appearance:textfield}
+#rpm-reference-home .rpm-quote-quantity input::-webkit-inner-spin-button{appearance:none}
+#rpm-reference-home .rpm-quote-delete{display:flex;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12px;color:var(--rpm-subtle);cursor:pointer;padding:8px 0}
+#rpm-reference-home .rpm-quote-delete:hover{color:#a52525}
+#rpm-reference-home .rpm-quote-product-copy>.rpm-quote-next-price{font-size:11px;color:var(--rpm-olive);margin-top:12px}
+#rpm-reference-home .rpm-quote-local-note{font-size:12px;color:var(--rpm-subtle);line-height:1.6;margin:20px 0}
+#rpm-reference-home .rpm-quote-summary{position:sticky;top:24px;background:#fff;border:1px solid var(--rpm-soft-border);border-radius:16px;padding:26px}
+#rpm-reference-home .rpm-quote-summary-count{font-size:12px;color:var(--rpm-subtle);margin:10px 0 22px}
+#rpm-reference-home .rpm-quote-breakdown{margin:0;display:grid;gap:14px;font-size:13px}
+#rpm-reference-home .rpm-quote-breakdown>div{display:flex;justify-content:space-between;gap:18px}
+#rpm-reference-home .rpm-quote-breakdown dt{color:var(--rpm-subtle);line-height:1.5}
+#rpm-reference-home .rpm-quote-breakdown dd{margin:0;white-space:nowrap;line-height:1.5}
+#rpm-reference-home .rpm-quote-breakdown>.rpm-quote-total{padding-top:20px;margin-top:6px;border-top:1px solid #dddfe0;align-items:baseline}
+#rpm-reference-home .rpm-quote-total dt{color:var(--rpm-text);font-size:15px}
+#rpm-reference-home .rpm-quote-total dd{font-size:var(--rpm-total-size);font-weight:var(--rpm-total-weight);letter-spacing:-.7px}
+#rpm-reference-home .rpm-quote-page-savings{font-size:12px;line-height:1.6;background:#eaf3d2;color:var(--rpm-olive);border-radius:8px;padding:10px 12px;margin:16px 0}
+#rpm-reference-home .rpm-quote-summary-note{font-size:12px;color:var(--rpm-subtle);line-height:1.65;margin:18px 0}
+#rpm-reference-home .rpm-quote-page-actions{display:grid;gap:10px;margin-top:22px}
+#rpm-reference-home .rpm-quote-page-actions>button{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;min-height:48px;border:1px solid transparent;border-radius:999px;padding:12px 16px;background:#202619;color:#fff;font:inherit;font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;line-height:1.4}
+#rpm-reference-home .rpm-quote-page-actions>button+button{background:#fff;color:#202619;border-color:#b2b6a9}
+#rpm-reference-home .rpm-quote-no-account{font-size:11px;text-align:center;color:var(--rpm-subtle);margin:16px 0 0}
+#rpm-reference-home .rpm-quote-saved:empty{display:none}
+#rpm-reference-home .rpm-quote-saved{border-top:1px solid #dedfd9;margin-top:20px;padding-top:18px;font-size:13px;color:var(--rpm-olive)}
+#rpm-reference-home .rpm-quote-saved .rpm-btn{width:100%;margin:12px 0;font-size:12px}
+#rpm-reference-home .rpm-quote-saved small{display:block;color:var(--rpm-subtle);font-size:11px;line-height:1.6}
+#rpm-reference-home .rpm-quote-page-empty{text-align:center;display:flex;flex-direction:column;align-items:center;padding:60px 20px 72px}
+#rpm-reference-home .rpm-quote-page-empty>span{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;background:#eef5da;color:var(--rpm-olive);margin-bottom:24px}
+#rpm-reference-home .rpm-quote-page-empty h2{font-size:26px;font-weight:500;letter-spacing:-.6px;margin:0}
+#rpm-reference-home .rpm-quote-page-empty p{max-width:400px;color:var(--rpm-subtle);font-size:14px;line-height:1.8;margin:16px 0 24px}
+#rpm-reference-home .rpm-quote-issue{padding:14px 16px;background:#fff4ef;color:#973f27;border-radius:10px;margin-top:16px;font-size:13px;line-height:1.6}
+#rpm-reference-home .rpm-quote-issue p{margin:0}
+#rpm-reference-home .rpm-quote-issue button{border:0;padding:8px 0;background:transparent;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}
+#rpm-reference-home .rpm-quote-page-error,#rpm-reference-home .rpm-quote-loading{padding:48px 20px;text-align:center;font-size:14px;line-height:1.7}
+#rpm-reference-home .r5-header-actions>a{display:grid;place-items:center;color:inherit;text-decoration:none}
+@media(max-width:900px){#rpm-reference-home .rpm-quote-layout{grid-template-columns:minmax(0,1fr);gap:28px}#rpm-reference-home .rpm-quote-summary{position:static}#rpm-reference-home .rpm-quote-page-body{padding-block:24px 48px}}
+@media(max-width:600px){#rpm-reference-home .rpm-quote-page-body{padding-block:22px 40px}#rpm-reference-home .rpm-quote-product{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:22px 0}#rpm-reference-home .rpm-quote-product-photo{width:84px;height:110px;grid-row:span 2}#rpm-reference-home .rpm-quote-product h3{font-size:var(--rpm-product-name-mobile-size)}#rpm-reference-home .rpm-quote-line-total{grid-column:2;padding:0;font-size:18px;margin-top:-4px}#rpm-reference-home .rpm-quote-controls{gap:12px;flex-wrap:wrap}#rpm-reference-home .rpm-quote-summary{padding:22px;border-radius:16px}#rpm-reference-home .rpm-quote-page-empty{padding:36px 0 48px}}
+
+#rpm-reference-home .rpm-quote-page svg{width:18px!important;height:18px!important;flex-shrink:0;background:none!important}
+#rpm-reference-home .rpm-quote-page-empty>span>svg{width:32px!important;height:32px!important}
+#rpm-reference-home .rpm-quote-updating{font-size:12px;color:var(--rpm-olive);margin:12px 0}
+
+/* Encabezados interiores y controles compartidos con el detalle. */
+#rpm-reference-home .rpm-page-crumb{display:inline-flex;align-items:center;gap:10px}
+#rpm-reference-home .rpm-page-banner-description{font-size:14px;line-height:1.6;color:var(--rpm-subtle);margin:16px 0 0}
+#rpm-reference-home .rpm-quote-intro{font-size:14px;line-height:1.6;color:var(--rpm-subtle);margin:0 0 16px}
+#rpm-reference-home .rpm-quote-page .rpm-quote-back{margin-bottom:24px}
+#rpm-reference-home .rpm-quote-page-actions>button:first-child:not(:disabled):hover{background:var(--rpm-olive)}
+#rpm-reference-home .rpm-quote-page-actions>button+button:not(:disabled):hover{background:#f2f3ec}
+@media(max-width:760px){#rpm-reference-home .rpm-page-crumb{gap:7px}}
+
+/* Datos y seguimiento del comprador: misma escala y componentes de la cotización. */
+#rpm-reference-home .rpm-buyer-form{margin-top:30px}
+#rpm-reference-home .rpm-buyer-form fieldset{border:0;padding:0;margin:0;min-width:0}
+#rpm-reference-home .rpm-buyer-form legend,#rpm-reference-home .rpm-tracking-card h2,#rpm-reference-home .rpm-quote-confirmation-page h2{font-size:20px;font-weight:500;letter-spacing:-.4px;margin:0 0 14px;padding:0}
+#rpm-reference-home .rpm-buyer-form fieldset>p{font-size:13px;line-height:1.6;color:var(--rpm-subtle);margin:0 0 18px}
+#rpm-reference-home .rpm-buyer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
+#rpm-reference-home .rpm-buyer-form label{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+#rpm-reference-home .rpm-buyer-form label small{font-size:11px;color:var(--rpm-subtle)}
+#rpm-reference-home .rpm-buyer-form input:not([type=checkbox]):not([type=radio]),#rpm-reference-home .rpm-buyer-form textarea{width:100%;min-height:46px;border:1px solid var(--rpm-soft-border);border-radius:12px;background:#fff;padding:11px 13px;font:inherit;font-size:16px;color:var(--rpm-text);box-sizing:border-box}
+#rpm-reference-home .rpm-buyer-form textarea{min-height:110px;resize:vertical}
+#rpm-reference-home .rpm-buyer-form .rpm-buyer-check{flex-direction:row;align-items:flex-start}
+#rpm-reference-home .rpm-buyer-check input{width:18px;height:18px;margin:2px 0;flex:none;accent-color:var(--rpm-olive)}
+#rpm-reference-home .rpm-quote-confirmation-page{max-width:720px;margin:10px auto 32px;line-height:1.7}
+#rpm-reference-home .rpm-quote-state{display:inline-block;padding:7px 12px;background:#edf4d8;color:var(--rpm-olive);border-radius:999px;font-size:12px;margin-bottom:22px}
+#rpm-reference-home .rpm-quote-confirmation-page>p{font-size:14px;color:var(--rpm-subtle);margin:16px 0}
+#rpm-reference-home .rpm-quote-confirmation-page dl{display:grid;gap:14px;padding:22px 0;border-block:1px solid var(--rpm-soft-border);font-size:14px;margin:24px 0}
+#rpm-reference-home .rpm-quote-confirmation-page dl>div{display:flex;justify-content:space-between;gap:18px}
+#rpm-reference-home .rpm-quote-confirmation-page dd{margin:0;text-align:right}
+#rpm-reference-home .rpm-quote-confirmation-actions,#rpm-reference-home .rpm-tracking-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:22px 0}
+#rpm-reference-home .rpm-tracking-status{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:30px}
+#rpm-reference-home .rpm-tracking-status h2{font-size:26px;font-weight:400;margin:8px 0;letter-spacing:-.6px}
+#rpm-reference-home .rpm-tracking-status p{font-size:14px;line-height:1.6;color:var(--rpm-subtle);margin:0}
+#rpm-reference-home .rpm-tracking-status .rpm-quote-eyebrow{font-size:11px;letter-spacing:1px}
+#rpm-reference-home .rpm-tracking-main{min-width:0;display:grid;gap:28px}
+#rpm-reference-home .rpm-tracking-card{padding:24px;border:1px solid var(--rpm-soft-border);border-radius:16px;min-width:0;font-size:14px}
+#rpm-reference-home .rpm-tracking-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#rpm-reference-home .rpm-tracking-date{font-size:12px;color:var(--rpm-subtle);margin:10px 0 20px}
+#rpm-reference-home .rpm-tracking-contact{margin:24px 0;display:grid;gap:6px;font-size:14px}
+#rpm-reference-home .rpm-tracking-contact dt{font-size:12px;color:var(--rpm-subtle);margin-top:12px}
+#rpm-reference-home .rpm-tracking-contact dd{margin:0;overflow-wrap:anywhere}
+#rpm-reference-home .rpm-tracking-table{font-size:13px;min-width:410px}
+#rpm-reference-home .rpm-tracking-table th{font-size:11px;font-weight:500;background:#f2f3ec}
+#rpm-reference-home .rpm-tracking-table td small{display:block;font-size:11px;color:var(--rpm-subtle);margin-top:4px}
+@media(max-width:600px){#rpm-reference-home .rpm-buyer-fields{grid-template-columns:minmax(0,1fr)}#rpm-reference-home .rpm-tracking-status{align-items:flex-start;flex-direction:column;gap:16px}#rpm-reference-home .rpm-tracking-card{padding:18px}#rpm-reference-home .rpm-quote-confirmation-actions{flex-direction:column;align-items:stretch}}
+
+#rpm-reference-home .rpm-buyer-form fieldset.rpm-buyer-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+#rpm-reference-home .rpm-buyer-types legend{font-size:13px;letter-spacing:0;font-weight:400;margin-bottom:12px}
+#rpm-reference-home .rpm-buyer-form .rpm-buyer-types label{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:48px;padding:10px 12px;border:1px solid var(--rpm-soft-border);border-radius:12px;font-size:13px;cursor:pointer;box-sizing:border-box}
+#rpm-reference-home .rpm-buyer-form .rpm-buyer-types label.is-selected{border-color:var(--rpm-olive);background:#edf4d8;color:var(--rpm-olive)}
+#rpm-reference-home .rpm-buyer-form .rpm-buyer-types input[type=radio]{width:17px;height:17px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--rpm-olive)}
+@media(max-width:600px){#rpm-reference-home .rpm-buyer-form fieldset.rpm-buyer-types{grid-template-columns:minmax(0,1fr)}}
+
+
+#rpm-reference-home .rpm-quote-section-heading h2,#rpm-reference-home #rpm-buyer-form>fieldset>legend{scroll-margin-top:24px}
+
+/* Correcciones privadas: filas compactas y revisión de importes. */
+#rpm-reference-home .rpm-amend-lines{display:grid;gap:0;margin:20px 0}
+#rpm-reference-home .rpm-amend-lines label{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--rpm-soft-border)}
+#rpm-reference-home .rpm-amend-lines input{text-align:center;min-width:0}
+#rpm-reference-home .rpm-buyer-form select{width:100%;min-height:44px;border:1px solid var(--rpm-soft-border);border-radius:10px;padding:10px 12px;background:#fff;color:inherit;font:inherit;box-sizing:border-box}
+#rpm-reference-home .rpm-amend-preview{margin:20px 0;padding:20px;background:#f2f6e9;border-radius:12px}
+#rpm-reference-home .rpm-amend-preview h3,#rpm-reference-home .rpm-quote-change h3{font-size:16px;font-weight:500;margin:0 0 12px}
+#rpm-reference-home .rpm-amend-preview ul{list-style:none;margin:0 0 18px;padding:0}
+#rpm-reference-home .rpm-amend-preview li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--rpm-soft-border)}
+#rpm-reference-home .rpm-amend-preview strong{white-space:nowrap;font-weight:500}
+#rpm-reference-home .rpm-quote-change{padding:18px 0;border-top:1px solid var(--rpm-soft-border)}
+#rpm-reference-home .rpm-tracking-card summary{cursor:pointer;font-size:14px;line-height:1.6;padding-block:8px}
+@media(max-width:600px){#rpm-reference-home .rpm-tracking-actions .rpm-btn{width:100%}#rpm-reference-home .rpm-amend-preview{padding:14px}}
+#rpm-reference-home .rpm-admin-options{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border:1px solid var(--rpm-border);border-radius:12px;padding:14px}
+#rpm-reference-home .rpm-admin-options input[type=color]{width:64px;height:44px;padding:4px}
+#rpm-reference-home .rpm-admin-stocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#rpm-reference-home .rpm-admin-stocks>:is(h4,p){grid-column:1/-1;margin:0}

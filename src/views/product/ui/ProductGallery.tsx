@@ -5,8 +5,8 @@ import { photosOf, type Product } from '@/entities/product';
 import { Photo } from '@/shared/ui';
 
 /**
- * Fotos del producto. Se deslizan de lado (con el dedo en móvil), con miniaturas en computadora
- * y puntos en móvil. "Ampliar" abre la foto a pantalla completa.
+ * Fotos del producto. Se deslizan de lado (con el dedo en móvil), con flechas y miniaturas.
+ * "Ampliar" abre la foto a pantalla completa.
  */
 export function ProductGallery({ product: p }: { product: Product }) {
   const photos = photosOf(p);
@@ -39,6 +39,10 @@ export function ProductGallery({ product: p }: { product: Product }) {
             </div>
           ))}
         </div>
+        {many && <>
+          <button type="button" className="rpm-gallery-arrow is-prev" aria-label="Foto anterior" disabled={index === 0} onClick={() => goTo(index - 1)}><ChevronLeft aria-hidden /></button>
+          <button type="button" className="rpm-gallery-arrow is-next" aria-label="Foto siguiente" disabled={index === photos.length - 1} onClick={() => goTo(index + 1)}><ChevronRight aria-hidden /></button>
+        </>}
         {many && <span className="rpm-gallery-count" aria-hidden>{index + 1} de {photos.length}</span>}
         <button type="button" className="rpm-gallery-zoom" onClick={() => setZoom(true)}><ZoomIn size={16} aria-hidden />Ampliar</button>
       </div>
@@ -49,9 +53,6 @@ export function ProductGallery({ product: p }: { product: Product }) {
               <Photo src={src} label="" />
             </button>
           ))}
-        </div>
-        <div className="rpm-gallery-dots rpm-related-dots" role="group" aria-label="Elegir foto">
-          {photos.map((_, i) => <button key={i} type="button" aria-label={`Ver foto ${i + 1} de ${photos.length}`} aria-current={i === index ? 'true' : undefined} onClick={() => goTo(i)} />)}
         </div>
       </>}
       {zoom && <Lightbox name={p.name} photos={photos} start={index} onClose={closeZoom} />}

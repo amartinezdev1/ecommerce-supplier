@@ -1,4 +1,4 @@
-import { leftOf, priceKind, stockKind, tiersOf, unitPrice, type PriceKind, type Product, type StockKind } from '@/entities/product';
+import { leftOf, priceKind, stockKind, unitPrice, type PriceKind, type Product, type StockKind } from '@/entities/product';
 
 /** Filtros de la barra lateral de la tienda. */
 export type Filters = {
@@ -8,13 +8,9 @@ export type Filters = {
   maxPrice: number | null;
   /** "¿Cuántas unidades necesitas?" (0 = sin cantidad). */
   need: number;
-  /** "Precio mayorista para": productos con escala de al menos esta cantidad (0 = cualquiera). */
-  tierMin: number;
 };
-export const emptyFilters: Filters = { priceKinds: [], stockKinds: [], minPrice: null, maxPrice: null, need: 0, tierMin: 0 };
-export type FilterGroup = 'priceKinds' | 'stockKinds' | 'price' | 'need' | 'tier';
-
-const topTier = (p: Product, b: string) => tiersOf(p, b).at(-1)?.min ?? 0;
+export const emptyFilters: Filters = { priceKinds: [], stockKinds: [], minPrice: null, maxPrice: null, need: 0 };
+export type FilterGroup = 'priceKinds' | 'stockKinds' | 'price' | 'need';
 
 /**
  * Aplica los filtros. `skip` ignora un grupo: así cada opción cuenta cuántos productos quedarían
@@ -30,10 +26,9 @@ export function applyFilters(list: Product[], f: Filters, branchId: string, cart
       if (f.maxPrice !== null && price > f.maxPrice) return false;
     }
     if (skip !== 'need' && f.need) { const l = leftOf(p, branchId, cart[p.id] || 0); if (l !== null && l < f.need) return false; }
-    if (skip !== 'tier' && f.tierMin && topTier(p, branchId) < f.tierMin) return false;
     return true;
   });
 }
 /** Cantidad de filtros activos (para el botón "Filtros" en celular). */
 export const activeCount = (f: Filters) =>
-  f.priceKinds.length + f.stockKinds.length + (f.minPrice !== null || f.maxPrice !== null ? 1 : 0) + (f.need ? 1 : 0) + (f.tierMin ? 1 : 0);
+  f.priceKinds.length + f.stockKinds.length + (f.minPrice !== null || f.maxPrice !== null ? 1 : 0) + (f.need ? 1 : 0);

@@ -1,4 +1,4 @@
-import type { Product, Tier } from './types';
+import type { Inventory, Product, Tier } from './types';
 
 /** Inventario del producto en una sucursal. */
 export const inventoryOf = (p: Product, branchId: string) => p.inventory?.[branchId];
@@ -25,21 +25,25 @@ export const bestSaving = (p: Product, branchId: string) => {
 /** Disponible para la sucursal (activo y habilitado). */
 export const isListed = (p: Product, branchId: string) => p.active && !!inventoryOf(p, branchId)?.enabled;
 
+/** Existencias del producto o, con `variant`, de esa combinación de color y talla (0 si no existe). */
+const stockFor = (v: Inventory | undefined, variant?: string): number | null =>
+  !v ? null : variant === undefined ? v.stock : v.stocks && Object.hasOwn(v.stocks, variant) ? v.stocks[variant] : 0;
+
 /** Unidades que aún se pueden agregar: existencia menos lo que ya está en la cotización. null = sin confirmar. */
-export function leftOf(p: Product, branchId: string, inCart: number): number | null {
-  const v = inventoryOf(p, branchId);
+export function leftOf(p: Product, branchId: string, inCart: number, variant?: string): number | null {
+  const v = inventoryOf(p, branchId), stock = stockFor(v, variant);
   if (v && !v.enabled) return 0;
-  if (!v || v.stock === null) return null;
-  return Math.max(0, v.stock - inCart);
+  if (!v || stock === null) return null;
+  return Math.max(0, stock - inCart);
 }
 
 export type AvailTone = 'muted' | 'out' | 'low' | 'ok';
-export function availText(p: Product, branchId: string, inCart: number): [string, AvailTone] {
-  const v = inventoryOf(p, branchId), l = leftOf(p, branchId, inCart);
+export function availText(p: Product, branchId: string, inCart: number, variant?: string): [string, AvailTone] {
+  const v = inventoryOf(p, branchId), l = leftOf(p, branchId, inCart, variant);
   if (!v) return ['Consulta disponibilidad', 'muted'];
   if (!v.enabled) return ['No disponible', 'out'];
   if (l === null) return ['Existencia por confirmar', 'muted'];
-  if (l === 0) return [v.stock! > 0 ? 'Sin más disponibles' : 'Agotado', 'out'];
+  if (l === 0) return [stockFor(v, variant)! > 0 ? 'Sin más disponibles' : 'Agotado', 'out'];
   return [`${l} ${l === 1 ? 'disponible' : 'disponibles'}`, l <= 5 ? 'low' : 'ok'];
 }
 

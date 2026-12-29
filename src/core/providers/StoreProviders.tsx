@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, type ReactNode } from 'react';
 import { CatalogProvider, type Catalog } from '@/entities/catalog';
-import { cart } from '@/entities/cart';
+import { cart, notes } from '@/entities/cart';
 import { favorites } from '@/entities/favorite';
 import { readDraft } from '@/shared/lib/draft';
 
@@ -10,6 +10,7 @@ function DraftHydrator() {
   useEffect(() => {
     const draft = readDraft();
     if (draft.cart) cart.hydrate(draft.cart);
+    if (draft.notes) notes.hydrate(draft.notes);
     if (draft.favorites) favorites.hydrate(draft.favorites);
   }, []);
   return null;

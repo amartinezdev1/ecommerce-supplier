@@ -8,7 +8,6 @@ import { KrediBanner } from '@/widgets/kredi-banner';
 import { PopularProducts } from '@/widgets/popular-products';
 import { DealBanner } from '@/widgets/deal-banner';
 import { BuyingGuide } from '@/widgets/buying-guide';
-import { BranchStores } from '@/widgets/branch-stores';
 import { HelpServices } from '@/widgets/help-services';
 import { ProductCard } from '@/widgets/product-card';
 
@@ -26,7 +25,6 @@ export function HomeView() {
       <PopularProducts renderCard={card} />
       <DealBanner />
       <BuyingGuide />
-      <BranchStores />
       <HelpServices />
     </div>
   );

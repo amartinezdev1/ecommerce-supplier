@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { ArrowRight, Boxes, Store, Truck } from 'lucide-react';
-import { useCatalog } from '@/entities/catalog';
 import { categoryHref, categoryScenes } from '@/entities/category';
 import { routes } from '@/shared/config/routes';
 import { openOverlay } from '@/shared/model/overlay';
@@ -17,7 +16,6 @@ function Card({ s, clone }: { s: (typeof categoryScenes)[number]; clone?: boolea
 
 /** Hero del inicio: titular centrado, acciones y carrusel continuo de categorías. */
 export function HomeHero() {
-  const { config } = useCatalog();
   const duration = Math.max(24, categoryScenes.length * 6);
   return (
     <section className="r7-hero r7-hero-enter" aria-labelledby="r7-hero-title">
@@ -29,10 +27,10 @@ export function HomeHero() {
           <Link className="r7-hero-primary rpm-link" href={routes.shop}>Explorar productos <ArrowRight size={16} aria-hidden /></Link>
           <button className="r7-hero-secondary" onClick={() => openOverlay({ kind: 'help' })}>Cómo comprar</button>
         </div>
-        <p className="r7-hero-note">*Precios y existencias según tu sucursal.</p>
+        <p className="r7-hero-note">*Precios y existencias sujetos a confirmación.</p>
         <div className="r7-hero-proof">
           <span className="r7-hero-badges" aria-hidden="true"><span><Store size={16} /></span><span><Boxes size={16} /></span><span><Truck size={16} /></span></span>
-          <span>{config.branches.length} sucursales para atenderte</span>
+          <span>Te esperamos en Av. Obaldía</span>
         </div>
       </div>
       <div className="r7-hero-track-wrap">

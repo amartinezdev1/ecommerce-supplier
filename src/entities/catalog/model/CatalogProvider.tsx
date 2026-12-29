@@ -33,7 +33,9 @@ export function CatalogProvider({ initial, initialBranch, children }: { initial:
 
   // Clientes que ya usaban la tienda: su sucursal guardada en el navegador (si aún no hay cookie).
   useEffect(() => {
-    if (initialBranch === null) {
+    if (branches.length === 1) {
+      setBranchIndex(0);
+    } else if (initialBranch === null) {
       const saved = readDraft().branch;
       if (saved !== undefined && saved > 0 && branches[saved]) setBranchIndex(saved);
     }

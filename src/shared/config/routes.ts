@@ -4,6 +4,8 @@ import { slugify } from '@/shared/lib/format';
 export const routes = {
   home: '/',
   shop: '/tienda',
+  quote: '/cotizacion',
+  quoteTracking: (id: string) => `/cotizacion/seguimiento/${id}`,
   product: (p: { id: number; cat: string; name: string }) => `/${slugify(p.cat) || 'sin-categoria'}/${slugify(p.name) || 'producto'}/${p.id}`,
   offers: '/ofertas',
   news: '/novedades',

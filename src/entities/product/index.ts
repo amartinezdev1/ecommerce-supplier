@@ -1,5 +1,6 @@
-export type { Product, Tier, Inventory, PriceLabel, Spec, Faq } from './model/types';
+export type { Product, Tier, Inventory, PriceLabel, Spec, Faq, Color } from './model/types';
 export * from './model/pricing';
+export * from './model/variants';
 export { relatedProducts } from './model/related';
 export { mixesCategory, minQtyOf, photosOf, poolOf, selectionTotals } from './model/selection';
-export { recent, useRecent } from './model/recent';
+export { searchProducts } from './model/search';

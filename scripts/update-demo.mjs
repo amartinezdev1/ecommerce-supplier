@@ -1,5 +1,6 @@
 // Actualiza los productos de demostración (código DEMO-) con los datos de lib/seed.mjs:
-// categoría, existencias, precios por cantidad y nombre del precio (mayorista o emprendedor).
+// categoría, existencias, precios por cantidad, nombre del precio (mayorista o emprendedor) y fotos de detalle
+// (solo si el producto conserva su foto de muestra y no tiene fotos adicionales).
 // Conserva el precio por unidad de cada sucursal y no toca productos reales.
 // Uso: npm run db:demo            -> muestra lo que cambiaría, sin escribir.
 //      npm run db:demo -- --apply  -> guarda los cambios.
@@ -20,10 +21,14 @@ try {
       const next = structuredClone(row.data), ref = Object.values(seed.inventory)[0];
       next.cat = seed.cat;
       if (seed.priceLabel) next.priceLabel = seed.priceLabel; else delete next.priceLabel;
+      if (next.photo === seed.photo && !next.photos?.length) next.photos = [...seed.photos];
+      // Colores y tallas de muestra, si el producto aún no los tiene; existencias por combinación.
+      if (seed.colors && !next.colors && !next.sizes) { next.colors = structuredClone(seed.colors); next.sizes = [...seed.sizes]; }
       for (const branch of config.branches) {
         const v = next.inventory?.[branch.id];
         if (!v) continue;
         v.stock = ref.stock;
+        if (ref.stocks) v.stocks = { ...ref.stocks };
         // Solo escalas más baratas que el precio por unidad actual de esa sucursal.
         v.tiers = ref.tiers.filter(t => t.priceCents < v.priceCents).map(t => ({ ...t }));
       }

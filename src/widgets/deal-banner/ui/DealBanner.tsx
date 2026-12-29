@@ -23,7 +23,7 @@ export function DealBanner() {
       <div className="r7-deal-copy">
         <p className="r7-hero-kicker">{r.name}</p>
         <h2 id="r7-deal-title"><span>{pct}</span> {text}</h2>
-        <p>Se aplica automáticamente en tu cotización{r.branchId ? ' de esta sucursal' : ''}.</p>
+        <p>Se aplica automáticamente en tu cotización.</p>
         <Link className="r7-hero-primary rpm-link" href={routes.shop}>Explorar productos <ArrowRight size={16} aria-hidden /></Link>
       </div>
       <div className="r7-deal-mark" aria-hidden="true">{pct}</div>

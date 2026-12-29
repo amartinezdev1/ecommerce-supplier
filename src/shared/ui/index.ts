@@ -6,3 +6,4 @@ export * from './ScrollButtons';
 export * from './Logo';
 export * from './Field';
 export * from './PairsEditor';
+export * from './StorePageBanner';
