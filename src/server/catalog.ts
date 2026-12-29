@@ -1,3 +1,4 @@
+import { storefrontCatalog } from '../../lib/storefront.mjs';
 import { database } from '../../lib/server/database.mjs';
 import type { Catalog } from '@/entities/catalog';
 
@@ -16,7 +17,7 @@ export async function loadCatalog(): Promise<Catalog | null> {
     const popular = (await db.query(
       "SELECT (l->>'id')::int AS id,SUM((l->>'qty')::int)::int AS units FROM rpm.quotes q CROSS JOIN LATERAL jsonb_array_elements(COALESCE(q.data->'lines','[]'::jsonb)) l WHERE q.created_at>now()-interval '7 days' GROUP BY 1 ORDER BY units DESC LIMIT 12",
     ).catch(() => ({ rows: [] }))).rows;
-    return { config: { ...settings.data, version: settings.version }, products, popular, initialized: true };
+    return storefrontCatalog({ config: { ...settings.data, version: settings.version }, products, popular, initialized: true });
   } catch {
     return null;
   }

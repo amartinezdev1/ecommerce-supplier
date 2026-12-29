@@ -24,7 +24,8 @@ const crops: Record<string, [number, number, number, number]> = {
 };
 
 export function Photo({ src: key, label, className = '' }: { src: string; label: string; className?: string }) {
-  const asset = photoAssets[key];
+  // Fotos de detalle de los productos de muestra (p1-2, p1-3…): recortes de su foto principal.
+  const asset = photoAssets[key] || (/^p\d+-[2-4]$/.test(key) ? { width: 1200, height: 1020, position: '50% 50%' } : undefined);
   const external = key.startsWith('/media/') || key.startsWith('https://');
   if (asset || external) {
     const width = asset?.width || 1200, height = asset?.height || 1200;

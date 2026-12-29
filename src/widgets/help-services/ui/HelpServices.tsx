@@ -24,7 +24,7 @@ export function HelpServices() {
         {kredi
           ? <a className="r7-help" href={kredi} target="_blank" rel="noopener">{inner('svc-kredi', '#cdeadb', 'Paga a cuotas con KrediYA', 'Estrena hoy y paga a cuotas, solo con tu cédula.')}</a>
           : <button className="r7-help" onClick={() => openOverlay({ kind: 'help' })}>{inner('svc-kredi', '#cdeadb', 'Paga a cuotas con KrediYA', 'Estrena hoy y paga a cuotas, solo con tu cédula.')}</button>}
-        <button className="r7-help" data-open-branches onClick={() => branchPanelStore.set(true)}>{inner('svc-retiro', '#f6e3a8', 'Retiro en tu sucursal', 'Cotiza en línea y retira tu compra en la sucursal que elijas.')}</button>
+        <button className="r7-help" data-open-branches onClick={() => branchPanelStore.set(true)}>{inner('svc-retiro', '#f6e3a8', 'Retiro en tienda', 'Cotiza en línea y retira tu compra en Av. Obaldía.')}</button>
       </div>
     </section>
   );

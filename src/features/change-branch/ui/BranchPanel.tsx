@@ -3,13 +3,11 @@ import { useEffect } from 'react';
 import { useCatalog } from '@/entities/catalog';
 import { useStore } from '@/shared/lib/store';
 import { branchPanelStore } from '@/shared/model/overlay';
-import { useChangeBranch } from '../model/useChangeBranch';
 
 /** Panel "Elige tu sucursal" del encabezado. Se cierra al tocar fuera o con Escape. */
 export function BranchPanel() {
   const open = useStore(branchPanelStore);
-  const { config, branchIndex } = useCatalog();
-  const change = useChangeBranch();
+  const { branch } = useCatalog();
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
@@ -22,12 +20,10 @@ export function BranchPanel() {
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
   }, [open]);
   return (
-    <section id="r5-branch-panel" className="r5-branch-panel" aria-label="Elegir sucursal" hidden={!open}>
-      <h2>Elige tu sucursal</h2>
-      <p>Precios y existencias por sucursal.</p>
-      {config.branches.map((b, i) => (
-        <button key={b.id} aria-current={i === branchIndex || undefined} onClick={() => change(i)}>{b.name}<small>{b.address}</small></button>
-      ))}
+    <section id="r5-branch-panel" className="r5-branch-panel" aria-label="Ubicación y horario" hidden={!open}>
+      <h2>Ubicación y horario</h2>
+      <p>Te esperamos en Av. Obaldía.</p>
+      {branch && <div><strong>{branch.name}</strong><p>{branch.address}</p>{branch.hours && <p>{branch.hours}</p>}</div>}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import type { SavedQuote } from '@/entities/quote';
+import { buyerTypeLabels, lineKeyOf, lineName, type SavedQuote } from '@/entities/quote';
 import { api, downloadBlob } from '@/shared/api';
 import { moneyCents } from '@/shared/lib/format';
 import { toast } from '@/shared/model/toast';
@@ -26,24 +26,26 @@ export function QuotesPanel() {
   return (
     <>
       <div className="rpm-row"><h2>Solicitudes de cotización</h2><button className="rpm-text-btn" onClick={load}>Actualizar</button></div>
-      <p className="rpm-muted">El estado describe el seguimiento interno. Guardar una solicitud no significa que el cliente haya enviado el mensaje en WhatsApp.</p>
+      <p className="rpm-muted">Las solicitudes enviadas desde la tienda llegan directamente aquí. Revisa sus productos, cantidades e importes y actualiza el estado de seguimiento.</p>
       {list === null ? <p className="rpm-muted">Cargando…</p> : list.length ? list.map(q => (
         <article key={q.id} className="rpm-history">
           <div><b>{q.id.slice(0, 8)} · {q.branch.name}</b><p>{new Date(q.createdAt).toLocaleString('es-PA')} · {q.units} unidades · {moneyCents(q.totalCents)}{q.demo ? ' · Muestra' : ''}</p></div>
-          <select aria-label="Estado de cotización" value={q.status} onChange={e => setStatus(q.id, e.target.value)}>{statuses.map(s => <option key={s} value={s}>{s}</option>)}</select>
+          <select disabled={['cancelada','aceptada','entregada'].includes(q.status)} aria-label="Estado de cotización" value={q.status} onChange={e => setStatus(q.id, e.target.value)}>{!statuses.includes(q.status)&&<option value={q.status}>{q.status}</option>}{statuses.map(s => <option key={s} value={s}>{s}</option>)}</select>
           <button className="rpm-text-btn" onClick={() => setOpen(q)}>Ver desglose</button>
         </article>
       )) : <p>No hay solicitudes guardadas.</p>}
       {open && (
         <Dialog title={`Cotización ${open.id.slice(0, 8)}`} onClose={() => setOpen(null)}>
           <p>{open.branch.name} · {open.status}</p>
+          {open.customer && <div className="rpm-notice"><p>{buyerTypeLabels[open.customer.type] || 'Particular / minorista'}</p><p><b>{open.customer.name}</b>{open.customer.business ? ` · ${open.customer.business}` : ''}</p><p>{[open.customer.email, open.customer.phone].filter(Boolean).join(' · ')}</p>{open.customer.ruc && <p>RUC: {open.customer.ruc}</p>}</div>}
           <table className="rpm-table">
             <thead><tr><th>Artículo</th><th>Cantidad</th><th>Precio</th><th>Importe</th></tr></thead>
-            <tbody>{open.lines.map(l => <tr key={l.id}><td>{l.sku} · {l.name}</td><td>{l.qty}</td><td>{moneyCents(l.unitCents)}</td><td>{moneyCents(l.lineCents)}</td></tr>)}</tbody>
+            <tbody>{open.lines.map(l => <tr key={lineKeyOf(l)}><td>{l.sku} · {lineName(l)}</td><td>{l.qty}</td><td>{moneyCents(l.unitCents)}</td><td>{moneyCents(l.lineCents)}</td></tr>)}</tbody>
           </table>
+          {open.notes?.map(n => <p key={n.id}><b>Nota de {n.name}:</b> {n.text}</p>)}
           <p>Impuestos: {open.taxCents === null ? 'Por confirmar' : moneyCents(open.taxCents)}</p>
           <p><b>Total{open.taxCents === null ? ' estimado' : ''}: {moneyCents(open.totalCents)}</b></p>
-          <button className="rpm-btn" onClick={() => pdf(open.id)}>Descargar PDF</button>
+          {!!open.changes?.length&&<section><h3>Historial del comprador</h3>{open.changes.map((change,i)=><p key={i}><b>{change.action==='cancelled'?'Cancelación':'Corrección'}</b> · {new Date(change.createdAt).toLocaleString('es-PA')}<br/>{change.reason}</p>)}</section>}<button className="rpm-btn" onClick={() => pdf(open.id)}>Descargar PDF</button>
         </Dialog>
       )}
     </>

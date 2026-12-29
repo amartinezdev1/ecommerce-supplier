@@ -44,7 +44,7 @@ export function ImportPanel() {
     } catch (e) { toast((e as Error).message); }
     finally { setBusy(false); }
   };
-  const template = () => downloadBlob(new Blob(['﻿Código,Nombre,Categoría,Precio,Existencias,Descripción,Foto\r\nRPM-001,Artículo de ejemplo,Hogar,10.00,20,Descripción del artículo,\r\n'], { type: 'text/csv;charset=utf-8' }), 'RPM-plantilla.csv');
+  const template = () => downloadBlob(new Blob(['﻿Código,Nombre,Categoría,Precio,Existencias,Color,Talla,Descripción,Foto\r\nRPM-001,Artículo de ejemplo,Hogar,10.00,20,,,Descripción del artículo,\r\nRPM-002,Camiseta de ejemplo,Ropa y boutique,8.00,12,Negro,M,Una fila por cada color y talla,\r\nRPM-002,Camiseta de ejemplo,Ropa y boutique,8.00,6,Negro,L,Una fila por cada color y talla,\r\n'], { type: 'text/csv;charset=utf-8' }), 'RPM-plantilla.csv');
 
   return (
     <>
@@ -64,7 +64,7 @@ export function ImportPanel() {
                 onChange={e => { setMap(m => ({ ...m, [key]: e.target.value })); setPreview(null); }} />
             ))}
           </div>
-          <p className="rpm-muted">Las existencias vacías quedan por confirmar. Si relacionas el precio al por mayor, reemplaza las escalas de esa sucursal; si la celda está vacía, se conservan. Los códigos existentes se actualizan solo en la sucursal elegida. Las demás sucursales conservan sus datos. Las fotos incrustadas se detectan por fila.</p>
+          <p className="rpm-muted">Las existencias vacías quedan por confirmar. Si relacionas el precio al por mayor, reemplaza las escalas de esa sucursal; si la celda está vacía, se conservan. Los códigos existentes se actualizan solo en la sucursal elegida. Las demás sucursales conservan sus datos. Para colores y tallas usa una fila por combinación, con el mismo código, nombre y precio. Las fotos incrustadas se detectan por fila.</p>
           <button className="rpm-btn" onClick={review}>Revisar importación</button>
         </div>
       )}
@@ -77,7 +77,7 @@ export function ImportPanel() {
               <table className="rpm-table">
                 <thead><tr><th>Código</th><th>Nombre</th><th>Por unidad</th><th>Al por mayor</th><th>Acción</th></tr></thead>
                 <tbody>{preview.result.slice(0, 50).map(p => (
-                  <tr key={p.sku}><td>{p.sku}</td><td>{p.name}</td><td>{moneyCents(p.inventory[branch].priceCents)}</td>
+                  <tr key={p.sku}><td>{p.sku}</td><td>{p.name}{p.inventory[branch].stocks ? ` · ${Object.keys(p.inventory[branch].stocks!).length} combinaciones` : ''}</td><td>{moneyCents(p.inventory[branch].priceCents)}</td>
                     <td>{p.inventory[branch].tiers.length ? p.inventory[branch].tiers.map(t => `${moneyCents(t.priceCents)} desde ${t.min}`).join(' · ') : '—'}</td>
                     <td>{p.id ? 'Actualizar' : 'Crear'}</td></tr>
                 ))}</tbody>

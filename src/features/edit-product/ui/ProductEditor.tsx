@@ -2,14 +2,14 @@
 import { useState, type FormEvent } from 'react';
 import { useAdmin } from '@/entities/admin';
 import { categories } from '@/entities/category';
-import type { Product } from '@/entities/product';
+import { choicesOf, hasVariants, variantKey, variantLabel, type Color, type Product } from '@/entities/product';
 import { api } from '@/shared/api';
 import { toCents } from '@/shared/lib/cents';
 import { toast } from '@/shared/model/toast';
 import { Dialog, Field, PairsEditor, Photo, Select } from '@/shared/ui';
 
 type TierRow = { min: string; price: string };
-type BranchForm = { enabled: boolean; price: string; stock: string; tiers: TierRow[] };
+type BranchForm = { enabled: boolean; price: string; stock: string; stocks: Record<string, string>; tiers: TierRow[] };
 
 const emptyRows = (n: number): TierRow[] => Array.from({ length: n }, () => ({ min: '', price: '' }));
 
@@ -27,10 +27,15 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
   const [busy, setBusy] = useState(false);
   const [specs, setSpecs] = useState(() => (original.specs || []).map(s => ({ a: s.label, b: s.value })));
   const [faq, setFaq] = useState(() => (original.faq || []).map(f => ({ a: f.q, b: f.a })));
+  const [colors, setColors] = useState<Color[]>(original.colors || []);
+  const [sizeText, setSizeText] = useState((original.sizes || []).join(', '));
+  const sizes = [...new Set(sizeText.split(',').map(x => x.trim()).filter(Boolean))];
+  const options: Pick<Product, 'colors' | 'sizes'> = { colors: colors.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name), sizes };
+  const variants = hasVariants(options as Product);
   const [inv, setInv] = useState<Record<string, BranchForm>>(() => Object.fromEntries(branches.map(b => {
     const v = original.inventory[b.id] || { priceCents: 0, stock: null, enabled: false, tiers: [] };
     const tiers = v.tiers.map(t => ({ min: String(t.min), price: (t.priceCents / 100).toFixed(2) }));
-    return [b.id, { enabled: v.enabled, price: (v.priceCents / 100).toFixed(2), stock: v.stock === null ? '' : String(v.stock), tiers: [...tiers, ...emptyRows(Math.max(1, 4 - tiers.length))] }];
+    return [b.id, { enabled: v.enabled, price: (v.priceCents / 100).toFixed(2), stock: v.stock === null ? '' : String(v.stock), stocks: Object.fromEntries(Object.entries(v.stocks || {}).map(([k, n]) => [k, n === null ? '' : String(n)])), tiers: [...tiers, ...emptyRows(Math.max(1, 4 - tiers.length))] }];
   })));
   const patch = (b: string, next: Partial<BranchForm>) => setInv(s => ({ ...s, [b]: { ...s[b], ...next } }));
   const patchTier = (b: string, i: number, next: Partial<TierRow>) => setInv(s => ({ ...s, [b]: { ...s[b], tiers: s[b].tiers.map((t, k) => (k === i ? { ...t, ...next } : t)) } }));
@@ -61,6 +66,7 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
       const p: Product = {
         ...original, photo, photos, minQty: v('minQty') ? Number(v('minQty')) : undefined, mixCategory: f.has('mixCategory'), sku: v('sku').trim(), name: v('name').trim(), cat: v('cat').trim(), description: v('description'),
         specs: specs.map(r => ({ label: r.a, value: r.b })), faq: faq.map(r => ({ q: r.a, a: r.b })),
+        colors: options.colors, sizes: options.sizes,
         active: f.has('active'), priceLabel: v('priceLabel') === 'emprendedor' ? 'emprendedor' : 'mayorista',
         inventory: Object.fromEntries(branches.map(b => {
           const x = inv[b.id];
@@ -69,7 +75,8 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
             if (!t.min || t.price === '') throw new Error('Completa cantidad y precio de cada escala.');
             return [{ min: Number(t.min), priceCents: toCents(t.price) }];
           });
-          return [b.id, { enabled: x.enabled, priceCents: toCents(x.price), stock: x.stock === '' ? null : Number(x.stock), tiers }];
+          const count = (n?: string) => (n === undefined || n === '' ? null : Number(n));
+          return [b.id, { enabled: x.enabled, priceCents: toCents(x.price), stock: count(x.stock), tiers, ...(variants ? { stocks: Object.fromEntries(choicesOf(options as Product).map(c => [variantKey(c), count(x.stocks[variantKey(c)])])) } : {}) }];
         })),
       };
       if (id === 'new') delete (p as Partial<Product>).id;
@@ -119,6 +126,19 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
           <label className="rpm-check"><input name="mixCategory" type="checkbox" defaultChecked={original.mixCategory !== false} />Suma unidades con su categoría para alcanzar los escalones</label>
         </div>
         <p className="rpm-muted">Con la casilla activa, las unidades de otros productos de la misma categoría en la selección cuentan para el escalón de precio de este producto. Desactívala para productos que no deban mezclarse (por ejemplo, de margen bajo).</p>
+        <fieldset className="rpm-admin-options">
+          <legend>Colores y tallas</legend>
+          <p className="rpm-muted">Opcional. El precio es el mismo para todos; las existencias se llevan por cada combinación. Si cambias el nombre de un color o una talla, vuelve a escribir sus existencias.</p>
+          {colors.map((c, i) => (
+            <div key={i} className="rpm-row">
+              <Field label={`Color ${i + 1}`} value={c.name} maxLength={40} required onChange={e => setColors(x => x.map((y, k) => (k === i ? { ...y, name: e.target.value } : y)))} />
+              <label>Tono<input type="color" value={c.hex} onChange={e => setColors(x => x.map((y, k) => (k === i ? { ...y, hex: e.target.value } : y)))} /></label>
+              <button type="button" className="rpm-text-btn" onClick={() => setColors(x => x.filter((_, k) => k !== i))} aria-label={`Quitar color ${c.name || i + 1}`}>Quitar</button>
+            </div>
+          ))}
+          {colors.length < 12 && <button type="button" className="rpm-text-btn" onClick={() => setColors(x => [...x, { name: '', hex: '#888888' }])}>Agregar color</button>}
+          <Field label="Tallas, separadas por comas" value={sizeText} onChange={e => setSizeText(e.target.value)} placeholder="S, M, L, XL" />
+        </fieldset>
         <div className="rpm-inventory-grid">
           {branches.map(b => {
             const x = inv[b.id];
@@ -127,7 +147,13 @@ export function ProductEditor({ id, onClose }: { id: number | 'new'; onClose: ()
                 <legend>{b.name}</legend>
                 <label className="rpm-check"><input type="checkbox" checked={x.enabled} onChange={e => patch(b.id, { enabled: e.target.checked })} />Disponible en esta sucursal</label>
                 <Field label="Precio por unidad ($)" type="number" min={0} step={0.01} required value={x.price} onChange={e => patch(b.id, { price: e.target.value })} />
-                <Field label="Existencias (vacío = por confirmar)" type="number" min={0} step={1} value={x.stock} onChange={e => patch(b.id, { stock: e.target.value })} />
+                {variants ? (
+                  <div className="rpm-admin-stocks">
+                    <h4>Existencias por combinación</h4>
+                    <p className="rpm-muted">Vacío = por confirmar. 0 = agotado.</p>
+                    {choicesOf(options as Product).map(c => { const key = variantKey(c); return <Field key={key} label={variantLabel(key)} type="number" min={0} max={999999} step={1} value={x.stocks[key] ?? ''} onChange={e => patch(b.id, { stocks: { ...x.stocks, [key]: e.target.value } })} />; })}
+                  </div>
+                ) : <Field label="Existencias (vacío = por confirmar)" type="number" min={0} step={1} value={x.stock} onChange={e => patch(b.id, { stock: e.target.value })} />}
                 <h4>Precios por cantidad</h4>
                 <p className="rpm-muted">Deja las filas vacías si no hay escalas definidas.</p>
                 <div className="rpm-tiers">

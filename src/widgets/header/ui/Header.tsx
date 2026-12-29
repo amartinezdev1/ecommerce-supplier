@@ -47,7 +47,7 @@ export function Header() {
         <div className="r5-container r5-utility-inner">
           <span><Truck size={16} aria-hidden /> Al por mayor y al detal</span>
           <span><BadgeCheck size={16} aria-hidden /> Cotiza y retira en tienda</span>
-          <span><MessagesSquare size={16} aria-hidden /> Atención por WhatsApp</span>
+          <span><MessagesSquare size={16} aria-hidden /> Cotiza en línea</span>
         </div>
       </div>
       <header ref={header} className="r5-header r5-container">
@@ -58,7 +58,7 @@ export function Header() {
         <nav ref={nav} id="r5-store-navigation" className={`r5-primary-nav${mobileOpen ? ' is-mobile-open' : ''}`} aria-label="Navegación de la tienda" onClick={e => { if ((e.target as HTMLElement).closest('a,button')) setMobileOpen(false); }}>
           <Link href={routes.home} className="r5-nav-home rpm-link" aria-current={pathname === routes.home ? 'page' : undefined}>Inicio</Link>
           <Link href={routes.shop} className="rpm-link" aria-current={pathname === routes.shop || pathname.startsWith('/tienda/') || pathname.startsWith('/producto/') || /^\/[^/]+\/[^/]+\/[1-9]\d*$/.test(pathname) ? 'page' : undefined}>Producto</Link>
-          <button onClick={() => openOverlay({ kind: 'quote' })}>Cotización</button>
+          <Link href={routes.quote} className="rpm-link" aria-current={pathname === routes.quote ? 'page' : undefined}>Cotización</Link>
           <Link href={routes.news} className="rpm-link" aria-current={pathname === routes.news ? 'page' : undefined}>Novedades</Link>
           {menu('Ayuda', <>
             <button onClick={() => openOverlay({ kind: 'help' })}>Cómo comprar</button>
@@ -69,7 +69,7 @@ export function Header() {
         <div className="r5-header-actions">
           <button aria-label="Buscar productos" aria-expanded={searchOpen} aria-controls="r5-search-panel" onClick={() => { setMobileOpen(false); setSearchOpen(o => !o); }}><Search size={16} aria-hidden /></button>
           <button aria-label="Mi cuenta" onClick={() => openOverlay({ kind: 'account' })}><UserRound size={16} aria-hidden /></button>
-          <button aria-label="Mi cotización" onClick={() => openOverlay({ kind: 'quote' })}><span className="r5-cart-icon"><ShoppingCart size={16} aria-hidden /><b id="r5-cart-count">{count}</b></span></button>
+          <Link href={routes.quote} aria-label="Mi cotización"><span className="r5-cart-icon"><ShoppingCart size={16} aria-hidden /><b id="r5-cart-count">{count}</b></span></Link>
         </div>
       </header>
       <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />

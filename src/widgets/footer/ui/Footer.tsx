@@ -40,8 +40,8 @@ export function Footer() {
         </div>
         <Links title="Tienda" items={[['Todas las categorías', routes.shop], ['Ofertas', routes.offers], ['Novedades', routes.news], ['Más vendidos', routes.best], ['Liquidación', routes.offers]]}
           extra={<Link className="rpm-link" href={routes.admin}>Administración</Link>} />
-        <Links title="Servicio al cliente" items={[['Centro de ayuda', { kind: 'help' }], ['Mi cotización', { kind: 'quote' }], ['Cambios y devoluciones', { kind: 'help' }], ['Cómo comprar', { kind: 'help' }], ['Contáctanos', { kind: 'help' }]]} />
-        <Links title="Sobre RPM" items={[['Quiénes somos', { kind: 'about' }], ['Sucursales', 'branches'], ['Mayoristas', { kind: 'help' }], ['Métodos de pago', { kind: 'help' }], ['Trabaja con nosotros', { kind: 'about' }]]} />
+        <Links title="Servicio al cliente" items={[['Centro de ayuda', { kind: 'help' }], ['Mi cotización', routes.quote], ['Cambios y devoluciones', { kind: 'help' }], ['Cómo comprar', { kind: 'help' }], ['Contáctanos', { kind: 'help' }]]} />
+        <Links title="Sobre RPM" items={[['Quiénes somos', { kind: 'about' }], ['Nuestra tienda', 'branches'], ['Mayoristas', { kind: 'help' }], ['Métodos de pago', { kind: 'help' }], ['Trabaja con nosotros', { kind: 'about' }]]} />
         <div className="r5-download">
           <h3>Descarga nuestra app</h3>
           <p>Compra desde tu dispositivo móvil</p>

@@ -23,6 +23,9 @@ export function ShopHero({ pre, word, desc, img, crumb, cta }: ShopHeroProps) {
     const ro = new ResizeObserver(layout);
     const header = document.querySelector('#rpm-reference-home .r5-header');
     if (header) ro.observe(header);
+    // El buscador, al abrirse, también empuja el banner hacia abajo.
+    const search = document.getElementById('r5-search-panel');
+    if (search) ro.observe(search);
     addEventListener('resize', layout);
     return () => { ro.disconnect(); removeEventListener('resize', layout); };
   }, []);

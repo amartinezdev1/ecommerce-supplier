@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCatalog } from '@/entities/catalog';
 import { cart } from '@/entities/cart';
-import type { SavedQuote } from '@/entities/quote';
+import { lineKeyOf, type SavedQuote } from '@/entities/quote';
 import { api, downloadBlob } from '@/shared/api';
 import { routes } from '@/shared/config/routes';
 import { moneyCents } from '@/shared/lib/format';
@@ -32,7 +32,7 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
   const repeat = async (id: string) => {
     try {
       const q = await api<SavedQuote>(`quotes/${id}`);
-      cart.replace(Object.fromEntries(q.lines.map(l => [l.id, l.qty])));
+      cart.replace(Object.fromEntries(q.lines.map(l => [lineKeyOf(l), l.qty])));
       const index = config.branches.findIndex(b => b.id === q.branch.id);
       if (index >= 0) setBranchIndex(index);
       openOverlay({ kind: 'quote' });

@@ -34,3 +34,24 @@ test('Product minimum, extra photos and category flag are validated and normaliz
  assert.equal(p.minQty,undefined);assert.equal(p.mixCategory,undefined);assert.equal(p.photos,undefined);
  assert.equal(validateProduct({...structuredClone(ps[0]),minQty:12,mixCategory:false,photos:['p2']},c).minQty,12);
  for(const bad of [{minQty:0},{minQty:1.5},{mixCategory:'no'},{photos:['javascript:x']},{photos:Array(9).fill('p1')}])assert.throws(()=>validateProduct({...structuredClone(ps[0]),...bad},c));});
+const hoodie=(over={})=>{const {c,ps,b}=fixture(),p=structuredClone(ps[0]);delete p.minQty;p.mixCategory=false;p.colors=[{name:'Gris',hex:'#A9B0B5'},{name:'Negro',hex:'#191919'}];p.sizes=['M','L'];
+ for(const v of Object.values(p.inventory)){v.enabled=true;v.priceCents=3000;v.tiers=[{min:12,priceCents:2000}];v.stocks={'Gris|M':10,'Gris|L':4,'Negro|M':9,'Negro|L':0,'Rosa|M':50};}
+ return {c,b,p:validateProduct({...p,...over},c)};};
+test('Colors and sizes: stock per combination, derived total and invalid options rejected',()=>{
+ const {c,b,p}=hoodie();assert.deepEqual(p.inventory[b].stocks,{'Gris|M':10,'Gris|L':4,'Negro|M':9,'Negro|L':0});assert.equal(p.inventory[b].stock,23);assert.equal(p.colors[0].hex,'#a9b0b5');
+ const pending=structuredClone(p);pending.inventory[b].stocks['Negro|L']=null;assert.equal(validateProduct(pending,c).inventory[b].stock,null);
+ const plain=validateProduct({...structuredClone(p),colors:[],sizes:[]},c);assert.equal(plain.colors,undefined);assert.equal(plain.inventory[b].stocks,undefined);
+ for(const bad of [{sizes:['M','m']},{sizes:['M|L']},{sizes:['']},{sizes:'M'},{colors:[{name:'Gris',hex:'gris'}]},{colors:[{name:'a:b',hex:'#000000'}]}])assert.throws(()=>validateProduct({...structuredClone(p),...bad},c));
+});
+test('Each color and size is its own line; together they reach the quantity price',()=>{
+ const {c,b,p}=hoodie(),run=items=>calculate([p],c,{branchId:b,items}),one=(variant,qty)=>({id:p.id,variant,qty});
+ let q=run([one('Gris|M',10)]);assert.equal(q.valid,true);assert.equal(q.lines[0].unitCents,3000);assert.equal(q.lines[0].option,'Gris · M');assert.equal(q.lines[0].key,`${p.id}:Gris|M`);
+ q=run([one('Gris|M',10),one('Negro|M',9)]);assert.equal(q.valid,true);assert.equal(q.lines.length,2);assert.deepEqual(q.lines.map(l=>l.unitCents),[2000,2000]);assert.equal(q.totalCents,38000);assert.match(whatsapp({...q,id:'x'}),/Gris · M/);
+ for(const items of [[one('Gris|M',11)],[one('Negro|L',1)],[one('Rosa|M',1)],[one('__proto__',1)],[{id:p.id,qty:1}]]){const r=run(items);assert.equal(r.valid,false);assert.ok(r.issues[0].key);}
+ assert.throws(()=>run([one('Gris|M',1),one('Gris|M',2)]));assert.throws(()=>run([one(5,1)]));
+});
+test('Minimum purchase and the mixed-products rule count the product once, not each color',()=>{
+ const {c,b,p}=hoodie({minQty:6}),items=(a,z)=>[{id:p.id,variant:'Gris|M',qty:a},{id:p.id,variant:'Negro|M',qty:z}];
+ assert.equal(calculate([p],c,{branchId:b,items:items(3,3)}).valid,true);const low=calculate([p],c,{branchId:b,items:items(2,3)});assert.equal(low.valid,false);assert.equal(low.issues.length,1);
+ c.rules=[{name:'Combinada',type:'mixed',threshold:5,discountBps:1000,enabled:true}];assert.equal(calculate([p],c,{branchId:b,items:items(3,3)}).discountCents,0);
+});
