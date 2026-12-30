@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { imageSrc } from '@/shared/lib/image';
 import { routes } from '@/shared/config/routes';
 
 export type ShopHeroProps = { pre: string; word: string; desc: string; img: string; crumb: string | null; cta: { label: string; href: string } };
@@ -31,7 +32,7 @@ export function ShopHero({ pre, word, desc, img, crumb, cta }: ShopHeroProps) {
   }, []);
   return (
     <section ref={hero} className="rpm-shop-hero" aria-labelledby="rpm-shop-title">
-      <div className="rpm-shop-hero-bg" aria-hidden="true"><img src={`/images/rpm/${img}.webp`} alt="" width={1600} height={900} /></div>
+      <div className="rpm-shop-hero-bg" aria-hidden="true"><img src={imageSrc(img)} alt="" width={1600} height={900} /></div>
       <div className="rpm-shop-hero-copy">
         <nav className="rpm-shop-crumbs" aria-label="Ruta">
           <Link className="rpm-link" href="/">Inicio</Link><span aria-hidden="true">›</span>

@@ -1,6 +1,7 @@
 'use client';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useHome } from '@/entities/catalog';
 import { AccountDialog } from '@/features/account';
 import { routes } from '@/shared/config/routes';
 import { ProductDialog } from '@/widgets/product-detail';
@@ -10,7 +11,7 @@ import { Dialog } from '@/shared/ui';
 
 /** Muestra la ventana activa de la tienda (cotización, producto, cuenta, ayuda…). */
 export function Overlays() {
-  const overlay = useStore(overlayStore);
+  const overlay = useStore(overlayStore), { text } = useHome();
   const params = useSearchParams();
   const router = useRouter();
   // Regreso desde /acceso con ?cuenta=1: abre "Mi cuenta". Los enlaces antiguos /?admin=1 llevan a /admin.
@@ -30,20 +31,15 @@ export function Overlays() {
     case 'product': return <ProductDialog key={overlay.id} id={overlay.id} onClose={closeOverlay} />;
     case 'account': return <AccountDialog onClose={closeOverlay} />;
     case 'help': return (
-      <Dialog title="Cómo comprar en RPM" subtitle="Al por mayor y al detal. Sin pago en línea." onClose={closeOverlay}>
-        <p className="r5-detail-description">
-          <b>1. Explora el catálogo.</b> Elige tus productos para cotizar en línea y retirar en Av. Obaldía.<br /><br />
-          <b>2. Prepara tu selección.</b> Consulta los artículos y agrega las cantidades que necesitas. Las escalas de precios configuradas se aplican automáticamente.<br /><br />
-          <b>3. Revisa tu inversión.</b> Comprueba el desglose, el ahorro y los impuestos. Puedes descargar un PDF.<br /><br />
-          <b>4. Coordina tu retiro.</b> Envía la solicitud desde la cotización. El equipo de RPM la recibirá en el sistema para revisar las condiciones y la disponibilidad antes de la compra.
-        </p>
+      <Dialog title={text.howto.title} subtitle={text.howto.subtitle} onClose={closeOverlay}>
+        <p className="r5-detail-description">{[1, 2, 3, 4].filter(n => text.howto[`step${n}Title`] || text.howto[`step${n}Text`]).map((n, i) => <Fragment key={n}>{i > 0 && <><br /><br /></>}<b>{i + 1}. {text.howto[`step${n}Title`]}</b> {text.howto[`step${n}Text`]}</Fragment>)}</p>
       </Dialog>
     );
     case 'about': return (
-      <Dialog title="Rebajas por Minuto" onClose={closeOverlay}>
-        <p className="r5-detail-description">Artículos para tu hogar, tu día a día y tu negocio. RPM vende al por mayor y al detal y te atiende en Av. Obaldía.</p>
+      <Dialog title={text.about.title} onClose={closeOverlay}>
+        <p className="r5-detail-description" style={{ whiteSpace: 'pre-line' }}>{text.about.text}</p>
       </Dialog>
     );
-    case 'message': return <Dialog title={overlay.title} subtitle={overlay.subtitle} onClose={closeOverlay}><p className="r5-detail-description">{overlay.body}</p></Dialog>;
+    case 'message': return <Dialog title={overlay.title} subtitle={overlay.subtitle} onClose={closeOverlay}><p className="r5-detail-description" style={{ whiteSpace: 'pre-line' }}>{overlay.body}</p></Dialog>;
   }
 }

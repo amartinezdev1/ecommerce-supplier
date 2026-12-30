@@ -1,12 +1,13 @@
+import { cache } from 'react';
 import { storefrontCatalog } from '../../lib/storefront.mjs';
 import { database } from '../../lib/server/database.mjs';
 import type { Catalog } from '@/entities/catalog';
 
 /**
  * Catálogo público (mismos datos que GET /api/catalog), leído en el servidor para la primera vista.
- * Devuelve null si la base de datos no está disponible.
+ * Devuelve null si la base de datos no está disponible. Se consulta una sola vez por visita.
  */
-export async function loadCatalog(): Promise<Catalog | null> {
+export const loadCatalog = cache(async (): Promise<Catalog | null> => {
   try {
     const db = database();
     const settings = (await db.query("SELECT * FROM rpm.settings WHERE id='store'")).rows[0];
@@ -21,4 +22,4 @@ export async function loadCatalog(): Promise<Catalog | null> {
   } catch {
     return null;
   }
-}
+});

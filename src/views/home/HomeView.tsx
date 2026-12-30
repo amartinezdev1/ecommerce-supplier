@@ -1,4 +1,6 @@
 'use client';
+import { Fragment, type ReactNode } from 'react';
+import { useHome } from '@/entities/catalog';
 import type { Product } from '@/entities/product';
 import { HomeHero } from '@/widgets/home-hero';
 import { BenefitsBento } from '@/widgets/benefits-bento';
@@ -13,19 +15,13 @@ import { ProductCard } from '@/widgets/product-card';
 
 const card = (p: Product) => <ProductCard product={p} />;
 
-/** Página de inicio. */
+const sections: Record<string, ReactNode> = {
+  hero: <HomeHero />, benefits: <BenefitsBento />, categories: <CategoryTiles />, catalog: <HomeCatalog renderCard={card} />, kredi: <KrediBanner />,
+  popular: <PopularProducts renderCard={card} />, deal: <DealBanner />, guide: <BuyingGuide />, help: <HelpServices />,
+};
+
+/** Página de inicio: las secciones visibles, en el orden que define la administración. */
 export function HomeView() {
-  return (
-    <div className="r6-home r5-container">
-      <HomeHero />
-      <BenefitsBento />
-      <CategoryTiles />
-      <HomeCatalog renderCard={card} />
-      <KrediBanner />
-      <PopularProducts renderCard={card} />
-      <DealBanner />
-      <BuyingGuide />
-      <HelpServices />
-    </div>
-  );
+  const { order, hidden } = useHome();
+  return <div className="r6-home r5-container">{order.filter(id => !hidden.includes(id)).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}</div>;
 }

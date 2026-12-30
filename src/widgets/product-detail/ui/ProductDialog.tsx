@@ -60,7 +60,7 @@ export function ProductDialog({ id, onClose }: { id: number; onClose: () => void
     </>
   ) : (
     <>
-      <p className="rpm-product-unavailable">{v?.enabled ? 'Este producto está agotado por el momento.' : 'Este producto no está disponible en Av. Obaldía.'}</p>
+      <p className="rpm-product-unavailable">{v?.enabled ? 'Este producto está agotado por el momento.' : `Este producto no está disponible en ${config.branches[0]?.name}.`}</p>
       <Link className="rpm-btn rpm-outline rpm-link" href={routes.shop} onClick={onClose}>Seguir explorando</Link>
     </>
   );

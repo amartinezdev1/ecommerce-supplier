@@ -1,9 +1,9 @@
-import type { Dispatch, FormEvent, Ref, SetStateAction } from 'react';
+import type { Dispatch, FormEvent, ReactNode, Ref, SetStateAction } from 'react';
 import { buyerTypeLabels, type BuyerDetails, type BuyerType } from '@/entities/quote';
 
 /** Paso 2: tipo de cliente y datos de contacto. */
-export function BuyerForm({ customer, onChange, onSubmit, busy, error, titleRef }: {
-  customer: BuyerDetails; onChange: Dispatch<SetStateAction<BuyerDetails>>; onSubmit: (e: FormEvent) => void; busy: boolean; error: string; titleRef: Ref<HTMLHeadingElement>;
+export function BuyerForm({ customer, onChange, onSubmit, busy, error, titleRef, children }: {
+  customer: BuyerDetails; onChange: Dispatch<SetStateAction<BuyerDetails>>; onSubmit: (e: FormEvent) => void; busy: boolean; error: string; titleRef: Ref<HTMLHeadingElement>; children?: ReactNode;
 }) {
   const field = (key: 'name' | 'business' | 'ruc' | 'email' | 'phone') => ({ id: `rpm-buyer-${key}`, value: customer[key], onChange: (e: { target: { value: string } }) => onChange(v => ({ ...v, [key]: e.target.value })) });
   const company = customer.type === 'empresa';
@@ -28,6 +28,7 @@ export function BuyerForm({ customer, onChange, onSubmit, busy, error, titleRef 
         <label>Correo<input {...field('email')} type="email" name="email" autoComplete="email" maxLength={254} aria-describedby="rpm-buyer-hint" /></label>
       </fieldset>
       <p id="rpm-buyer-hint">Con uno de los dos basta: celular o correo.</p>
+      {children}
       {error && <p className="rpm-error" role="alert">{error}</p>}
     </form>
   );

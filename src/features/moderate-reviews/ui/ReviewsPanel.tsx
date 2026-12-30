@@ -1,46 +1,42 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useAdmin } from '@/entities/admin';
 import { Stars, type AdminReview, type ReviewStatus } from '@/entities/review';
 import { api } from '@/shared/api';
 import { unitsText } from '@/shared/lib/format';
+import { dateTime } from '@/shared/lib/pickup';
 import { toast } from '@/shared/model/toast';
+import { Failure, Loading, PageHead, Tabs, Thumb, useFilters } from '@/shared/ui/panel';
 
-const statuses: [ReviewStatus, string][] = [['pendiente', 'Pendiente'], ['publicada', 'Publicada'], ['rechazada', 'Rechazada']];
+const views: [ReviewStatus, string][] = [['pendiente', 'Por revisar'], ['publicada', 'Publicadas'], ['rechazada', 'Rechazadas']];
 
 /** Opiniones de clientes: se publican solo después de aprobarlas aquí. */
 export function ReviewsPanel() {
+  const { data } = useAdmin();
+  const { get, set } = useFilters(), view = views.find(([v]) => v === get('ver'))?.[0] || 'pendiente';
   const [list, setList] = useState<AdminReview[] | null>(null);
-  const [show, setShow] = useState<ReviewStatus | 'todas'>('pendiente');
-  const load = useCallback(async () => { try { setList(await api<AdminReview[]>('admin/reviews')); } catch (e) { toast((e as Error).message); } }, []);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => { try { setList(await api<AdminReview[]>('admin/reviews')); } catch (e) { setError((e as Error).message); } }, []);
   useEffect(() => { load(); }, [load]);
-  const setStatus = async (id: number, status: ReviewStatus) => {
-    try { await api('admin/review-status', { id, status }); setList(l => l?.map(r => (r.id === id ? { ...r, status } : r)) || null); toast('Opinión actualizada.'); }
+  const change = async (id: number, status: ReviewStatus, done: string) => {
+    try { await api('admin/review-status', { id, status }); setList(l => l?.map(r => (r.id === id ? { ...r, status } : r)) || null); toast(done); }
     catch (e) { toast((e as Error).message); }
   };
-  const shown = list?.filter(r => show === 'todas' || r.status === show) || [];
-  const pending = list?.filter(r => r.status === 'pendiente').length || 0;
+  const shown = list?.filter(r => r.status === view) || [];
   return (
     <>
-      <div className="rpm-row"><h2>Opiniones de clientes</h2><button className="rpm-text-btn" onClick={load}>Actualizar</button></div>
-      <p className="rpm-muted">Solo pueden opinar clientes con una cotización cerrada que incluya el producto. Nada se publica hasta que lo apruebes.</p>
-      <label className="rpm-review-show">Mostrar
-        <select value={show} onChange={e => setShow(e.target.value as ReviewStatus | 'todas')}>
-          <option value="pendiente">Pendientes ({pending})</option><option value="publicada">Publicadas</option><option value="rechazada">Rechazadas</option><option value="todas">Todas</option>
-        </select>
-      </label>
-      {list === null ? <p className="rpm-muted">Cargando…</p> : shown.length ? shown.map(r => (
-        <article key={r.id} className="rpm-history rpm-admin-review">
-          <div>
-            <b>{r.product}</b>
-            <p><Stars value={r.rating} size={14} /> {r.title}</p>
-            <p>{r.body}</p>
-            <p className="rpm-muted">{r.author}{r.units ? ` · ${unitsText(r.units)}` : ''} · {new Date(r.createdAt).toLocaleString('es-PA')}</p>
-          </div>
-          <select aria-label={`Estado de la opinión de ${r.author}`} value={r.status} onChange={e => setStatus(r.id, e.target.value as ReviewStatus)}>
-            {statuses.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select>
-        </article>
-      )) : <p>No hay opiniones en esta lista.</p>}
+      <PageHead title="Opiniones" sub="Revisa lo que escriben los clientes antes de publicarlo. Solo opina quien compró el producto." />
+      <div className="tools"><Tabs value={view} onChange={v => set({ ver: v === 'pendiente' ? '' : v })} options={views.map(([v, label]) => [v, label, list?.filter(r => r.status === v).length])} /></div>
+      <Failure>{error}</Failure>
+      {!list ? !error && <Loading /> : <div className="box">{shown.length ? <table>
+        <thead><tr><th>Producto</th><th>Opinión</th><th><span className="sr">Acciones</span></th></tr></thead>
+        <tbody>{shown.map(r => <tr key={r.id}>
+          <td><span className="pp"><Thumb src={data.products.find(p => p.id === r.productId)?.photo} /><span><Link href={`/admin/productos/${r.productId}`}><b>{r.product}</b></Link><small>{r.author}{r.units ? ` · ${unitsText(r.units)}` : ''}</small></span></span></td>
+          <td><div className="rev"><Stars value={r.rating} /><b>{r.title}</b><span>{r.body}</span><small>{dateTime(r.createdAt)}</small></div></td>
+          <td className="n">{r.status !== 'publicada' && <button type="button" className="btn" onClick={() => change(r.id, 'publicada', 'Opinión publicada.')}>Publicar</button>} {r.status !== 'rechazada' && <button type="button" className="btn" onClick={() => change(r.id, 'rechazada', r.status === 'publicada' ? 'Opinión retirada.' : 'Opinión rechazada.')}>{r.status === 'publicada' ? 'Retirar' : 'Rechazar'}</button>}</td>
+        </tr>)}</tbody>
+      </table> : <p className="empty">{view === 'pendiente' ? 'No hay opiniones por revisar.' : 'Nada por aquí.'}</p>}</div>}
     </>
   );
 }

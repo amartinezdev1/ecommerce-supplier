@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { branchWhatsapp } from '@/entities/branch';
-import { useCatalog, useListedProducts } from '@/entities/catalog';
+import { useCatalog, useHome, useListedProducts } from '@/entities/catalog';
 import { baseCents, bestSaving, tiersOf } from '@/entities/product';
-import { KREDI_MESSAGE } from '@/shared/config/messages';
 import { routes } from '@/shared/config/routes';
 import { moneyCents, unitsText } from '@/shared/lib/format';
 import { openOverlay } from '@/shared/model/overlay';
@@ -26,7 +25,7 @@ export function ShopStrip() {
   const prices = sample ? [{ min: 1, priceCents: baseCents(sample, branchId) }, ...tiersOf(sample, branchId).slice(-2)] : [];
   const hours = branch?.hours ? schedule(branch.hours) : null;
   const place = branch?.address || branch?.name;
-  const kredi = branchWhatsapp(branch, KREDI_MESSAGE);
+  const kredi = branchWhatsapp(branch, useHome().text.kredi.message);
 
   const body = (visual: ReactNode, title: string, text: string, cta: string) => <>
     <span className="rpm-perk-visual">{visual}</span><strong>{title}</strong><span className="rpm-perk-text">{text}</span><span className="rpm-perk-cta"><span>{cta}</span><ArrowRight aria-hidden /></span>

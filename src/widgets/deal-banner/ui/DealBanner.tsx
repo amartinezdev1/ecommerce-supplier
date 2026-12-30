@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { useCatalog, type Rule } from '@/entities/catalog';
+import { useCatalog, useHome, type Rule } from '@/entities/catalog';
 import { routes } from '@/shared/config/routes';
 import { money } from '@/shared/lib/format';
 
@@ -14,7 +14,7 @@ function ruleText(r: Rule): [string, string] {
 
 /** Franja de descuento: la regla general activa de mayor descuento en la sucursal. */
 export function DealBanner() {
-  const { config, branchId } = useCatalog();
+  const { config, branchId } = useCatalog(), t = useHome().text.deal;
   const r = config.rules.filter(x => x.enabled && (!x.branchId || x.branchId === branchId)).sort((a, b) => b.discountBps - a.discountBps)[0];
   if (!r) return null;
   const [pct, text] = ruleText(r);
@@ -23,8 +23,8 @@ export function DealBanner() {
       <div className="r7-deal-copy">
         <p className="r7-hero-kicker">{r.name}</p>
         <h2 id="r7-deal-title"><span>{pct}</span> {text}</h2>
-        <p>Se aplica automáticamente en tu cotización.</p>
-        <Link className="r7-hero-primary rpm-link" href={routes.shop}>Explorar productos <ArrowRight size={16} aria-hidden /></Link>
+        <p>{t.text}</p>
+        <Link className="r7-hero-primary rpm-link" href={routes.shop}>{t.button} <ArrowRight size={16} aria-hidden /></Link>
       </div>
       <div className="r7-deal-mark" aria-hidden="true">{pct}</div>
     </section>

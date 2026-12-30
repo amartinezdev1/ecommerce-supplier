@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, Boxes, Check, ClipboardList, Heart, MapPin, Minus, MonitorSmartphone, Plus, Store } from 'lucide-react';
-import { useCatalog, useListedProducts } from '@/entities/catalog';
+import { useCatalog, useHome, useListedProducts } from '@/entities/catalog';
 import { useFavorites } from '@/entities/favorite';
 import { unitPrice } from '@/entities/product';
 import { routes } from '@/shared/config/routes';
@@ -22,7 +22,7 @@ const CtaLink = ({ href, children }: { href: string; children: ReactNode }) => <
 /** Bento de beneficios: cada tarjeta muestra el beneficio con datos reales de la sucursal activa. */
 export function BenefitsBento() {
   const { config, branchId, branchIndex } = useCatalog();
-  const items = useListedProducts();
+  const items = useListedProducts(), t = useHome().text.benefits;
   const favCount = useFavorites().length;
   const branch = config.branches[branchIndex]?.name || 'RPM';
   const sample = items.slice(0, 3), qty = [12, 3, 1];
@@ -47,18 +47,18 @@ export function BenefitsBento() {
     </div>
   );
   const reel = <div className="r7-reel"><span className="r7-reel-window"><span className="r7-reel-strip"><span>1</span><span>12</span><span>100</span><span>1</span></span></span><small>unidades</small></div>;
-  const branches = <p className="r7-branches"><MapPin size={16} aria-hidden /> Av. Obaldía</p>;
+  const branches = <p className="r7-branches"><MapPin size={16} aria-hidden /> {t.branchPlace}</p>;
 
   return (
     <section className="r7-bento" aria-labelledby="r7-bento-title">
-      <div className="r7-bento-head"><p className="r7-hero-kicker">Por qué comprar en RPM</p><h2 id="r7-bento-title">Cotiza, elige y retira en tienda.</h2></div>
+      <div className="r7-bento-head"><p className="r7-hero-kicker">{t.kicker}</p><h2 id="r7-bento-title">{t.title}</h2></div>
       <div className="r7-bento-grid">
-        <Tile area="quote" icon={<ClipboardList size={16} />} title="Cotización clara" text="Conoce tu inversión antes de comprar: precio por unidad, cantidades y total." visual={quote} cta={<CtaLink href={routes.shop}>Explorar productos</CtaLink>} />
-        <Tile area="branch" icon={<Store size={16} />} title="Retiro en tienda" text="Retira tu compra en Av. Obaldía." visual={null} cta={branches} hasCta={false} />
-        <Tile area="bulk" icon={<Boxes size={16} />} title="Al mayor y al detal" text="Compra una pieza o por volumen. Algunos productos tienen precio por cantidad." visual={reel} cta={<CtaLink href={routes.offers}>Ver precios por cantidad</CtaLink>} />
-        <Tile area="favs" icon={<Heart size={16} />} title="Guarda tus favoritos" text="Marca con el corazón lo que te interesa y encuéntralo rápido." visual={fav} cta={<CtaLink href={routes.favorites}>Ver mis favoritos</CtaLink>} />
-        <Tile area="online" icon={<MonitorSmartphone size={16} />} title="Cotiza en línea" text="Arma tu cotización desde la web, a cualquier hora: elige productos y cantidades, descárgala en PDF o envía tu solicitud a RPM desde el sistema." visual={online}
-          cta={<button className="r7-tile-cta" onClick={() => openOverlay({ kind: 'quote' })}>Ir a mi cotización <ArrowRight size={16} aria-hidden /></button>} />
+        <Tile area="quote" icon={<ClipboardList size={16} />} title={t.quoteTitle} text={t.quoteText} visual={quote} cta={<CtaLink href={routes.shop}>{t.quoteButton}</CtaLink>} />
+        <Tile area="branch" icon={<Store size={16} />} title={t.branchTitle} text={t.branchText} visual={null} cta={branches} hasCta={false} />
+        <Tile area="bulk" icon={<Boxes size={16} />} title={t.bulkTitle} text={t.bulkText} visual={reel} cta={<CtaLink href={routes.offers}>{t.bulkButton}</CtaLink>} />
+        <Tile area="favs" icon={<Heart size={16} />} title={t.favsTitle} text={t.favsText} visual={fav} cta={<CtaLink href={routes.favorites}>{t.favsButton}</CtaLink>} />
+        <Tile area="online" icon={<MonitorSmartphone size={16} />} title={t.onlineTitle} text={t.onlineText} visual={online}
+          cta={<button className="r7-tile-cta" onClick={() => openOverlay({ kind: 'quote' })}>{t.onlineButton} <ArrowRight size={16} aria-hidden /></button>} />
       </div>
     </section>
   );
