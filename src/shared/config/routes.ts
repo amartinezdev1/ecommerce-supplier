@@ -13,5 +13,6 @@ export const routes = {
   favorites: '/favoritos',
   search: (q: string) => `/buscar?q=${encodeURIComponent(q)}`,
   admin: '/admin',
+  adminAccess: (returnTo: string) => `/admin/acceso?return_to=${encodeURIComponent(returnTo)}`,
   access: (returnTo: string) => `/acceso?return_to=${encodeURIComponent(returnTo)}`,
 };

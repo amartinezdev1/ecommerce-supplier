@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BadgeCheck, ChevronDown, Menu, MessagesSquare, Search, ShoppingCart, Truck, UserRound, X } from 'lucide-react';
-import { useCatalog } from '@/entities/catalog';
+import { useCatalog, useHome } from '@/entities/catalog';
 import { useCartCount } from '@/entities/cart';
 import { BranchPanel } from '@/features/change-branch';
 import { SearchPanel } from '@/features/search-products';
@@ -15,7 +15,7 @@ import { Logo } from '@/shared/ui';
 /** Barra superior, encabezado con menús, búsqueda y panel de sucursales. */
 export function Header() {
   const pathname = usePathname();
-  const { branch } = useCatalog();
+  const { branch } = useCatalog(), t = useHome().text.top;
   const count = useCartCount();
   const branchOpen = useStore(branchPanelStore);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -45,9 +45,9 @@ export function Header() {
     <>
       <div className="r5-utility">
         <div className="r5-container r5-utility-inner">
-          <span><Truck size={16} aria-hidden /> Al por mayor y al detal</span>
-          <span><BadgeCheck size={16} aria-hidden /> Cotiza y retira en tienda</span>
-          <span><MessagesSquare size={16} aria-hidden /> Cotiza en línea</span>
+          {t.one && <span><Truck size={16} aria-hidden /> {t.one}</span>}
+          {t.two && <span><BadgeCheck size={16} aria-hidden /> {t.two}</span>}
+          {t.three && <span><MessagesSquare size={16} aria-hidden /> {t.three}</span>}
         </div>
       </div>
       <header ref={header} className="r5-header r5-container">

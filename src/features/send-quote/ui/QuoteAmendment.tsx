@@ -6,7 +6,7 @@ import { choicesOf, hasVariants, variantKey, variantLabel } from '@/entities/pro
 import { buyerTypeLabels, lineKeyOf, lineName, type BuyerDetails, type Calculation, type SavedQuote } from '@/entities/quote';
 import { api } from '@/shared/api';
 import { moneyCents } from '@/shared/lib/format';
-export function QuoteAmendment({ quote, token, onSaved }: { quote: SavedQuote; token: string; onSaved: () => Promise<void> }) {
+export function QuoteAmendment({ quote, token, onSaved, cancelOnly = false }: { quote: SavedQuote; token: string; /** Pedido ya confirmado: solo se puede cancelar. */ cancelOnly?: boolean; onSaved: () => Promise<void> }) {
   const { products, branchId } = useCatalog();
   const [mode, setMode] = useState<'edit' | 'cancel' | null>(null);
   const [items, setItems] = useState<Record<string, number>>(() => Object.fromEntries(quote.lines.map(l => [lineKeyOf(l),l.qty])));
@@ -25,7 +25,7 @@ export function QuoteAmendment({ quote, token, onSaved }: { quote: SavedQuote; t
       else { await api(`quotes/${quote.id}/${stage==='cancel'?'cancel':'amend'}`,{...input,catalogVersion:preview?.catalogVersion},{headers});setMode(null);await onSaved(); }
     }catch(e){setError((e as Error).message);if(stage==='save')setPreview(null);}finally{setBusy(false);}
   };
-  if(!mode)return <section className="rpm-tracking-card"><h2>¿Necesitas ajustar tu solicitud?</h2><p>Puedes corregir cantidades y datos o cancelar mientras siga pendiente, antes de aceptar una propuesta.</p><div className="rpm-tracking-actions"><button className="rpm-btn rpm-outline" onClick={()=>setMode('edit')}>Corregir solicitud</button><button className="rpm-text-btn" onClick={()=>setMode('cancel')}>Cancelar solicitud</button></div></section>;
+  if(!mode)return <section className="rpm-tracking-card"><h2>{cancelOnly?'¿Ya no puedes pasar por él?':'¿Necesitas ajustar tu solicitud?'}</h2><p>{cancelOnly?'Puedes cancelar tu pedido mientras RPM no empiece a prepararlo. Si quieres otras cantidades, cancélalo y haz uno nuevo.':'Puedes corregir cantidades y datos o cancelar mientras siga pendiente, antes de aceptar una propuesta.'}</p><div className="rpm-tracking-actions">{!cancelOnly&&<button className="rpm-btn rpm-outline" onClick={()=>setMode('edit')}>Corregir solicitud</button>}<button className="rpm-text-btn" onClick={()=>setMode('cancel')}>Cancelar {cancelOnly?'pedido':'solicitud'}</button></div></section>;
   return <section className="rpm-tracking-card"><h2>{mode==='cancel'?'Cancelar solicitud':'Corregir solicitud'}</h2>{error&&<p className="rpm-error" role="alert">{error}</p>}
     <form className="rpm-buyer-form" onSubmit={e=>{e.preventDefault();run(mode==='cancel'?'cancel':preview?'save':'preview');}}><fieldset disabled={busy}>
       {mode==='edit'&&!preview&&<><p>Las cantidades y los precios se comprobarán de nuevo antes de guardar. Usa 0 para quitar un producto.</p>

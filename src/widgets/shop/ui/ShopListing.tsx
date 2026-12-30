@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Dialog } from '@/shared/ui';
 import { SlidersHorizontal } from 'lucide-react';
-import { useCatalog } from '@/entities/catalog';
+import { useCatalog, useCategories } from '@/entities/catalog';
 import { useCartUnits } from '@/entities/cart';
-import { allCategories, categoryHref } from '@/entities/category';
+import { categoryHref } from '@/entities/category';
 import type { Product } from '@/entities/product';
 import { cardQty } from '@/features/add-to-quote';
 import { FilterChips, FilterSidebar, SortSelect, activeCount, applyFilters, emptyFilters, readFilters, sortProducts, writeFilters, type Filters, type SortKey } from '@/features/filter-catalog';
@@ -20,7 +20,8 @@ const PAGE = 30;
  * Filtros y orden viven en la dirección: se conservan al volver, al cambiar de categoría y al compartir el enlace.
  */
 export function ShopListing({ base, category, allActive, renderCard }: { base: Product[]; category: string | null; allActive: boolean; renderCard: (p: Product) => ReactNode }) {
-  const { products, branchId } = useCatalog();
+  const { branchId } = useCatalog();
+  const categories = useCategories();
   const cart = useCartUnits();
   const params = useSearchParams();
   const { filters, sort } = useMemo(() => readFilters(params), [params]);
@@ -57,7 +58,7 @@ export function ShopListing({ base, category, allActive, renderCard }: { base: P
   const kept = writeFilters(filters, sort);
   const pages = Math.max(1, Math.ceil(list.length / PAGE)), current = Math.min(page, pages - 1);
   const slice = list.slice(current * PAGE, current * PAGE + PAGE);
-  const cats = allCategories(products.map(p => p.cat)).filter(c => c === category || base.some(p => p.cat === c));
+  const cats = categories.map(c => c.name).filter(c => c === category || base.some(p => p.cat === c));
   const n = activeCount(filters);
   const pill = (key: string, href: string, label: string, count: number, on: boolean) => (
     <Link key={key} href={href} className={`rpm-shop-pill rpm-link${on ? ' is-on' : ''}${count ? '' : ' is-empty'}`} aria-current={on || undefined}>

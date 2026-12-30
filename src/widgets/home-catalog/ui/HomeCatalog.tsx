@@ -3,8 +3,8 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useCartUnits } from '@/entities/cart';
-import { useCatalog, useListedProducts } from '@/entities/catalog';
-import { allCategories, categoryHref } from '@/entities/category';
+import { useCatalog, useCategories, useHome, useListedProducts } from '@/entities/catalog';
+import { categoryHref } from '@/entities/category';
 import type { Product } from '@/entities/product';
 import { cardQty } from '@/features/add-to-quote';
 import { FilterChips, QuickFilters, activeCount, applyFilters, emptyFilters, sortProducts, type Filters, type SortKey } from '@/features/filter-catalog';
@@ -18,7 +18,7 @@ export function HomeCatalog({ renderCard }: { renderCard: (p: Product) => ReactN
   const { branchId } = useCatalog();
   const items = useListedProducts();
   const cart = useCartUnits();
-  const cats = allCategories(items.map(p => p.cat));
+  const cats = useCategories().map(c => c.name), t = useHome().text.catalog;
   const [chosen, setChosen] = useState('all');
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [sort, setSort] = useState<SortKey>('recommended');
@@ -38,8 +38,8 @@ export function HomeCatalog({ renderCard }: { renderCard: (p: Product) => ReactN
 
   return (
     <section className="r7-section r7-list" aria-labelledby="r7-grid-title">
-      <SectionHead id="r7-grid-title" kicker="Catálogo mayorista" title="Compra por unidad o al por mayor"
-        extra={<Link className="r7-link rpm-link" href={cat === 'all' ? routes.shop : categoryHref(cat)}>Ver todos los productos <ArrowRight size={16} aria-hidden /></Link>} />
+      <SectionHead id="r7-grid-title" kicker={t.kicker} title={t.title}
+        extra={<Link className="r7-link rpm-link" href={cat === 'all' ? routes.shop : categoryHref(cat)}>{t.link} <ArrowRight size={16} aria-hidden /></Link>} />
       <div id="r7-list-body">
         <div className="r7-list-bar">
           <div className="r7-pills" role="group" aria-label="Filtrar por categoría">

@@ -10,6 +10,7 @@ export const notes = {
     notesStore.set(next);
     writeDraft({ notes: next });
   },
+  clear() { notesStore.set({}); writeDraft({ notes: {} }); },
   hydrate(next: Record<string, string>) { notesStore.set(next); },
 };
 export const useNotes = () => useStore(notesStore);

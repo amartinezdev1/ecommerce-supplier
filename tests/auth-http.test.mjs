@@ -20,6 +20,7 @@ test('Acceso HTTP: código, cookies verificadas, permisos, límites y cierre',{s
  const jar=new Map();const call=async(path,data,extra={})=>{const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{Origin:base,'Content-Type':'application/json'}),Cookie:[...jar].map(([k,v])=>k+'='+v).join('; '),...extra},...(data===undefined?{}:{body:JSON.stringify(data)})});for(const h of r.headers.getSetCookie()){const pair=h.split(';')[0],index=pair.indexOf('=');jar.set(pair.slice(0,index),pair.slice(index+1));}return r;};
  assert.equal((await call('/api/admin/catalog',undefined,{'x-user-email':user.email})).status,401);
  const page=await (await call('/acceso')).text();assert(!/chatgpt|openai/i.test(page));
+ const team=await call('/admin/acceso');assert.equal(team.status,200);assert.match(await team.text(),/Entra al panel/);
  assert.equal((await call('/auth/request-code',{email:user.email},{Origin:'https://wrong.example'})).status,403);
  assert.equal((await call('/auth/request-code',{email:user.email})).status,200);assert.equal(sends,1);
  assert.equal((await call('/auth/verify-code',{email:user.email,code:'000000'})).status,401);

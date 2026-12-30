@@ -4,25 +4,26 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShoppingBag } from 'lucide-react';
 import { useCatalog } from '@/entities/catalog';
-import { cart, cartItems, useCart, useNotes } from '@/entities/cart';
+import { cart, cartItems, notes as cartNotes, useCart, useNotes } from '@/entities/cart';
 import { variantKey, variantLabel } from '@/entities/product';
 import type { BuyerDetails, Calculation, SavedQuote } from '@/entities/quote';
 import { api } from '@/shared/api';
 import { routes } from '@/shared/config/routes';
 import { moneyCents, unitsText } from '@/shared/lib/format';
+import { longDay, pickupDays } from '@/shared/lib/pickup';
 import { toast } from '@/shared/model/toast';
 import { groupQuote, reachNext, restoreRow, type QuoteRow } from '../model/quoteGroups';
 import { downloadQuote, saveQuote } from '../model/saveQuote';
 import { rememberAccess, trackingHref } from '../model/tracking';
 import { BuyerForm } from './BuyerForm';
+import { PickupPicker } from './PickupPicker';
 import { QuoteHeader } from './QuoteHeader';
 import { QuoteItem } from './QuoteItem';
 
 /** Cotización en dos pasos: revisar y ajustar los productos, y dejar los datos para enviarla. */
 export function QuotePage() {
-  const { products, initialized, refresh, config, branch: selectedBranch } = useCatalog();
+  const { products, initialized, refresh, config, branch } = useCatalog();
   const router = useRouter();
-  const branch = config.branches.find(b => b.name === 'Av. Obaldía') || selectedBranch;
   const branchId = branch?.id || '';
   const items = useCart(), notes = useNotes();
   const [calc, setCalc] = useState<Calculation | null>(null);
@@ -32,6 +33,9 @@ export function QuotePage() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<SavedQuote | null>(null);
   const [customer, setCustomer] = useState<BuyerDetails>({ type: 'particular', name: '', business: '', ruc: '', email: '', phone: '' });
+  const [days] = useState(() => pickupDays(6));
+  const [pickupDate, setPickupDate] = useState(days[0]);
+  const [review, setReview] = useState(false);
   const [formError, setFormError] = useState('');
   const [step, setStep] = useState<1 | 2>(1);
   const [removed, setRemoved] = useState<{ key: string; qty: number; index: number; name: string } | null>(null);
@@ -50,7 +54,7 @@ export function QuotePage() {
   current.current = fingerprint;
   useEffect(() => {
     const n = ++sequence.current;
-    setSaved(null); setError('');
+    setError('');
     (async () => {
       try {
         await refresh();
@@ -68,6 +72,10 @@ export function QuotePage() {
   const empty = units === 0;
   const ready = !!calc && calculatedFor === fingerprint;
   const disabled = !ready || !calc?.valid || !initialized || busy;
+
+  // Precio publicado y existencias conocidas: el pedido se confirma al enviarlo.
+  const instant = !!config.autoConfirm && !!calc?.lines.every(l => l.stock !== null);
+  const confirms = instant && !review;
 
   const goTo = (next: 1 | 2) => {
     if (busy || (next === 2 && disabled)) return;
@@ -95,11 +103,13 @@ export function QuotePage() {
     setBusy(true);
     try {
       const input = { branchId, items: cartItems(items), notes: groups.filter(g => notes[g.product.id]?.trim()).map(g => ({ id: g.product.id, text: notes[g.product.id].trim() })) };
-      if (download) await downloadQuote(input, saved);
+      if (download) await downloadQuote(input);
       else {
-        const result = await saveQuote({ ...input, customer });
+        const result = await saveQuote({ ...input, customer, pickupDate, review });
         rememberAccess(result.id, result.token);
-        if (current.current === snapshot) { setSaved(result); window.scrollTo({ top: 0, behavior: 'instant' }); }
+        setSaved(result); window.scrollTo({ top: 0, behavior: 'instant' });
+        // Lo enviado sale del carrito, para no pedirlo dos veces. Si cambió mientras se enviaba, se conserva.
+        if (current.current === snapshot) { cart.replace({}); cartNotes.clear(); }
       }
     } catch (e) { if (step === 2) setFormError((e as Error).message); else toast((e as Error).message); }
     finally { setBusy(false); sending.current = false; }
@@ -142,7 +152,10 @@ export function QuotePage() {
               {!initialized && <p>El administrador debe activar el catálogo para recibir solicitudes.</p>}
             </section>
           </> : <div className="rpm-q-data">
-            <BuyerForm titleRef={formHeading} customer={customer} busy={busy} error={formError} onChange={v => { setFormError(''); setCustomer(v); }} onSubmit={e => { e.preventDefault(); send(false); }} />
+            <BuyerForm titleRef={formHeading} customer={customer} busy={busy} error={formError} onChange={v => { setFormError(''); setCustomer(v); }} onSubmit={e => { e.preventDefault(); send(false); }}>
+              <PickupPicker days={days} value={pickupDate} disabled={busy} onChange={setPickupDate} place={branch?.name} />
+              {instant && <label className="rpm-q-review"><input type="checkbox" checked={review} disabled={busy} onChange={e => setReview(e.target.checked)} /><span>Quiero pedir un mejor precio antes de confirmar<small>RPM te responderá con una propuesta. Tu pedido no se aparta hasta que la aceptes.</small></span></label>}
+            </BuyerForm>
             <aside className="rpm-q-summary" aria-label="Tu pedido" aria-busy={!ready}>
               <h2>Tu pedido</h2>
               <ul>{groups.map(g => {
@@ -150,9 +163,9 @@ export function QuotePage() {
                 return <li key={g.product.id}><span>{g.units} × {g.product.name}{options.length > 0 && <small>{options.map(o => `${o.qty} ${o.label}`).join(', ')}</small>}{notes[g.product.id] && <small>Nota: {notes[g.product.id]}</small>}</span><span>{moneyCents(g.unitCents * g.units)}</span></li>;
               })}</ul>
               <dl>{total}<div className="is-total"><dt>Total{calc.taxCents === null ? ' estimado' : ''}</dt><dd>{moneyCents(calc.totalCents)}</dd></div></dl>
-              <button type="submit" form="rpm-buyer-form" className="rpm-q-main" disabled={disabled}>{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
+              <button type="submit" form="rpm-buyer-form" className="rpm-q-main" disabled={disabled}>{busy ? 'Enviando…' : confirms ? 'Confirmar pedido' : 'Enviar solicitud'}</button>
               {pdf}
-              <p>RPM confirma precios y existencias antes de cobrar.</p>
+              <p>{confirms ? `Apartamos tus productos al confirmar. Pagas al retirar, el ${longDay(pickupDate)}.` : 'RPM confirma precios y existencias antes de cobrar.'}</p>
             </aside>
           </div>}
         {calc?.demo && !empty && <p className="rpm-q-demo">Catálogo de muestra. Precios y existencias ilustrativos.</p>}
@@ -164,14 +177,15 @@ export function QuotePage() {
 function QuoteConfirmation({ quote }: { quote: SavedQuote }) {
   const href = trackingHref(quote.id, quote.token);
   const copy = async () => { try { await navigator.clipboard.writeText(new URL(href, location.origin).href); toast('Enlace privado copiado.'); } catch { toast('Abre el seguimiento y copia la dirección del navegador.'); } };
+  const done = quote.status === 'aceptada';
   return (
     <div className="rpm-q">
-      <QuoteHeader title="Solicitud enviada" description={`Gracias, ${quote.customer?.name || 'recibimos tu solicitud'}. RPM ya tiene tu pedido y lo está por revisar.`} />
+      <QuoteHeader title={done ? 'Pedido confirmado' : 'Solicitud enviada'} description={done ? `Gracias, ${quote.customer?.name}. Tus productos ya están apartados.` : `Gracias, ${quote.customer?.name}. RPM va a revisar tu pedido y te responderá.`} />
       <div className="rpm-q-body"><section className="rpm-q-done">
-        <dl><div><dt>Referencia</dt><dd>{quote.id.slice(0, 8).toUpperCase()}</dd></div><div><dt>Total{quote.taxCents === null ? ' estimado' : ''}</dt><dd>{moneyCents(quote.totalCents)}</dd></div><div><dt>Retiro</dt><dd>{quote.branch.name}</dd></div></dl>
-        <p>Guarda tu enlace privado: ahí ves la respuesta de RPM sin iniciar sesión. Compártelo solo con quien deba tener acceso.</p>
+        <dl><div><dt>Referencia</dt><dd>{quote.id.slice(0, 8).toUpperCase()}</dd></div><div><dt>Total{quote.taxCents === null ? ' estimado' : ''}</dt><dd>{moneyCents(quote.totalCents)}</dd></div><div><dt>Retiro</dt><dd>{quote.pickupDate ? `${longDay(quote.pickupDate)}, ` : ''}{quote.branch.name}</dd></div></dl>
+        <p>Guarda tu enlace privado: ahí ves {done ? 'cuándo está listo y puedes cancelarlo' : 'la respuesta de RPM'} sin iniciar sesión. Compártelo solo con quien deba tener acceso.</p>
         <div><Link className="rpm-q-main" href={href}>Ver mi solicitud</Link><button type="button" className="rpm-q-pdf" onClick={copy}>Copiar enlace privado</button></div>
-        <p>Enviar la solicitud no confirma la compra ni reserva existencias.</p>
+        <p>{done ? 'Pagas al retirar en la tienda.' : 'Enviar la solicitud no confirma la compra ni reserva existencias.'}</p>
         <Link href={routes.shop}>Seguir comprando</Link>
       </section></div>
     </div>

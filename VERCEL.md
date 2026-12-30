@@ -36,11 +36,14 @@ La primera vez que una persona verifica su correo se crea su cuenta. Solo el cor
 | `SUPABASE_PUBLISHABLE_KEY` | Clave publicable/anon |
 | `SUPABASE_SECRET_KEY` | Clave secreta/service_role, exclusivamente del servidor |
 | `SUPABASE_STORAGE_BUCKET` | `rpm-products` |
+| `GOOGLE_APP_PASSWORD` | Contraseña de aplicación de la cuenta de Gmail que avisa al equipo cuando entra un pedido. Sin ella, la tienda funciona pero no avisa |
+| `MAIL_USER` | Opcional: cuenta de Gmail que envía. Por defecto, `RPM_ADMIN_EMAIL` |
+| `RPM_NOTIFY_EMAIL` | Opcional: correo que recibe los avisos. Por defecto, `RPM_ADMIN_EMAIL` |
 
 Ninguna variable necesita el prefijo `NEXT_PUBLIC_`. No subas `.env.local` al repositorio. Vercel define `NODE_ENV`; no hace falta agregarlo.
 
 5. Publica. Si el dominio definitivo se asigna después, actualiza `APP_URL` y vuelve a desplegar. Para despliegues de prueba, usa su origen exacto y preferiblemente una base separada.
-6. Abre `/acceso`, verifica el correo del administrador, carga el catálogo real y revisa precios/sucursales. Prueba una cotización y su PDF antes de compartir el enlace.
+6. Abre `/admin/acceso`, verifica el correo del administrador, carga el catálogo real y revisa precios/sucursales. Prueba una cotización y su PDF antes de compartir el enlace.
 
 ## 4. Datos existentes
 
@@ -68,6 +71,7 @@ Las fotos `/media/...` deben existir en `mediaDirectory`; se conservan sus nombr
 - Las fotografías individuales admiten **4 MB** para funcionar bajo el límite normal de las funciones de Vercel.
 - El XLSX/CSV se procesa en el navegador: máximo **5 MB**, hasta **500 filas** por importación y **4 MB por imagen** incrustada.
 - `npm run check:deploy` valida presencia/formato básico de las variables, sin imprimir claves. No prueba las credenciales ni envía correos.
+- **Al actualizar una tienda ya publicada**, ejecuta `supabase/schema.sql` en el SQL Editor **antes** de desplegar: agrega el número corto de las cotizaciones, que el panel necesita. Se puede repetir sin perder datos.
 - `npm run db:migrate` aplica el esquema desde la terminal; usa `.env.local`. El bucket se crea mediante `supabase/setup.sql` en el SQL Editor.
 - Los tokens de cotización y los permisos del historial se verifican en cada solicitud. No se confía en encabezados enviados por visitantes.
 

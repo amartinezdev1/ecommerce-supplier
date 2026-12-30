@@ -35,4 +35,23 @@ lib/        Reglas de precios y servidor compartidos con la API y los tests (pri
 
 ## Direcciones
 
-`/` · `/tienda` · `/tienda/[categoria]` · `/ofertas` · `/novedades` · `/mas-vendidos` · `/favoritos` · `/buscar?q=` · `/admin` (`/importar`, `/cotizaciones`, `/configuracion`, `/equipo`) · `/acceso`.
+`/` · `/tienda` · `/tienda/[categoria]` · `/ofertas` · `/novedades` · `/mas-vendidos` · `/favoritos` · `/buscar?q=` · `/admin` (`/cotizaciones`, `/cotizaciones/nueva`, `/cotizaciones/[id]`, `/pedidos`, `/pedidos/[id]`, `/productos`, `/productos/[id]`, `/importar`, `/categorias`, `/categorias/[id]`, `/existencias`, `/opiniones`, `/inicio`, `/configuracion`) · `/acceso` (clientes) · `/admin/acceso` (equipo).
+
+## Pedidos
+
+- **Confirmación al instante** (`config.autoConfirm`, en Ajustes; apagada por defecto): si el precio es el publicado y se conocen las existencias, la solicitud nace `aceptada`. Si no, espera respuesta en Cotizaciones.
+- **Existencias:** se apartan al pasar a `aceptada` (`lib/server/orders.mjs`, `reserve`) y vuelven a la tienda al cancelar (`release`). Todo ocurre en la misma transacción que cambia el estado.
+- **Pasos:** `aceptada → en preparación → lista para retirar → entregada`. Solo se avanza o retrocede un paso (`orderSteps`).
+- **Avisos al equipo:** `lib/server/notify.mjs`, por correo y después de guardar. Un fallo del correo no afecta al pedido.
+- **Número corto:** `rpm.quotes.number` (#1001, #1002…) lo asigna la base de datos. Se crea con `npm run db:migrate`.
+
+## Panel de administración
+
+- Estructura propia (`src/core/PanelShell`, ruta `app/(panel)`) y estilos propios (`src/core/styles/panel.css`, todo dentro de `#rpm-panel`). No carga los estilos de la tienda.
+- **Piezas comunes** en `@/shared/ui/panel`: encabezado, pestañas, filtros, tabla, páginas, menú de fila y botones de guardar. `useFilters` guarda los filtros en la dirección; `useUnsaved` evita salir por un enlace del panel con cambios pendientes.
+- **Una sola tienda activa:** `activeBranch` (`lib/storefront.mjs`) la reconoce por `config.storeId`, no por su nombre. En el panel es `useAdmin().store`. Las demás sucursales se conservan sin mostrarse. Existencias, precios y pedidos ya se guardan por sucursal; para abrir otra falta que el cliente elija dónde retirar, un selector en el panel y pasar la sucursal en cotizaciones, existencias y ajustes.
+- **Existencias** (`admin/stock`): cada cambio envía la cantidad que se veía (`from`). Si cambió mientras tanto, no se guarda nada y se avisa.
+- **Resumen:** ventas y más vendidos aparecen cuando ya hay entregas; la comparación, cuando el mes anterior tuvo ventas desde su primera semana.
+- **Categorías** (`lib/categories.mjs`, `config.categories`): los productos las usan por su nombre, así que renombrar actualiza sus productos y guarda la dirección anterior en `slugs`. Inhabilitar oculta también sus productos (`lib/storefront.mjs`). Las que llegan con un producto o una importación se agregan solas al final.
+- **Página de inicio** (`lib/home.mjs`, `config.home`): una sola lista define el valor inicial, el formulario del panel y la validación de cada texto. Para hacer editable algo nuevo, agrega ahí el campo y léelo con `useHome()`. Solo se guarda lo que cambió.
+- `admin/config` (Ajustes) conserva categorías e inicio: cada uno se guarda por su propia ruta.

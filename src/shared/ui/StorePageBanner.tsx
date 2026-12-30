@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
+import { imageSrc } from '../lib/image';
 
 type Crumb = { label: string; href?: string };
 /** Banner de las páginas interiores, unido al header y al degradado de la tienda. */
@@ -25,7 +26,7 @@ export function StorePageBanner({ title, breadcrumbs = [], heading = false, phot
     return () => { observer.disconnect(); window.removeEventListener('resize', layout); };
   }, []);
   return <section ref={banner} className={`rpm-detail-banner${photo ? ' has-photo' : ''}`} aria-label={title}>
-    <div className="rpm-detail-banner-bg" aria-hidden="true">{photo && <img src={`/images/rpm/${photo}.webp`} alt="" width={1600} height={900} />}</div>
+    <div className="rpm-detail-banner-bg" aria-hidden="true">{photo && <img src={imageSrc(photo)} alt="" width={1600} height={900} />}</div>
     <div className="r5-container">
       {heading ? <h1 className="rpm-detail-banner-title">{title}</h1> : <p className="rpm-detail-banner-title">{title}</p>}
       {back || <nav aria-label="Ruta de la página">{breadcrumbs.map((crumb, i) => <span className="rpm-page-crumb" key={`${crumb.label}-${i}`}>
